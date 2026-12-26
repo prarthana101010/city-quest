@@ -1,0 +1,974 @@
+{
+  "version": "1.0.0",
+  "seededAt": "2026-12-26T06:43:43.050Z",
+  "cities": [
+    {
+      "id": "san-francisco",
+      "name": "San Francisco",
+      "country": "USA",
+      "tagline": "Hills, Golden Views & Hidden Plazas",
+      "center": [
+        37.7749,
+        -122.4194
+      ],
+      "zoom": 13,
+      "gradient": "from-blue-500 via-sky-400 to-teal-400",
+      "accent": "#2563EB",
+      "safeSpots": [
+        {
+          "name": "Golden Gate Park Music Concourse",
+          "lat": 37.7705,
+          "lng": -122.4664,
+          "type": "Public Park"
+        },
+        {
+          "name": "Ferry Building Promenade",
+          "lat": 37.7955,
+          "lng": -122.3937,
+          "type": "Public Plaza"
+        },
+        {
+          "name": "Mission Dolores Park Meadow",
+          "lat": 37.7596,
+          "lng": -122.4269,
+          "type": "Public Park"
+        },
+        {
+          "name": "Palace of Fine Arts Lagoon",
+          "lat": 37.8029,
+          "lng": -122.4484,
+          "type": "Public Landmark"
+        },
+        {
+          "name": "Union Square Central Terrace",
+          "lat": 37.7879,
+          "lng": -122.4075,
+          "type": "Public Square"
+        },
+        {
+          "name": "Yerba Buena Gardens Waterfall",
+          "lat": 37.7848,
+          "lng": -122.4026,
+          "type": "Public Garden"
+        }
+      ]
+    },
+    {
+      "id": "london",
+      "name": "London",
+      "country": "UK",
+      "tagline": "Royal Parks, Bridges & Clockwork Clues",
+      "center": [
+        51.5074,
+        -0.1278
+      ],
+      "zoom": 13,
+      "gradient": "from-purple-500 via-indigo-500 to-blue-500",
+      "accent": "#7C3AED",
+      "safeSpots": [
+        {
+          "name": "Covent Garden Piazza",
+          "lat": 51.5117,
+          "lng": -0.124,
+          "type": "Public Square"
+        },
+        {
+          "name": "South Bank Riverside Walk",
+          "lat": 51.5055,
+          "lng": -0.1165,
+          "type": "Waterfront"
+        },
+        {
+          "name": "Hyde Park Serpentine Bridge",
+          "lat": 51.5072,
+          "lng": -0.1657,
+          "type": "Public Park"
+        },
+        {
+          "name": "Trafalgar Square Fountain",
+          "lat": 51.508,
+          "lng": -0.1281,
+          "type": "Public Square"
+        },
+        {
+          "name": "British Museum Great Court",
+          "lat": 51.5194,
+          "lng": -0.127,
+          "type": "Public Museum"
+        },
+        {
+          "name": "St. James Park Duck Island",
+          "lat": 51.5024,
+          "lng": -0.1348,
+          "type": "Public Park"
+        }
+      ]
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "country": "Japan",
+      "tagline": "Lantern Parks, Shrines & Neon Puzzles",
+      "center": [
+        35.6762,
+        139.6503
+      ],
+      "zoom": 12,
+      "gradient": "from-rose-400 via-orange-400 to-yellow-400",
+      "accent": "#F97316",
+      "safeSpots": [
+        {
+          "name": "Ueno Park Fountain Plaza",
+          "lat": 35.7148,
+          "lng": 139.7734,
+          "type": "Public Park"
+        },
+        {
+          "name": "Yoyogi Park Central Lawn",
+          "lat": 35.6717,
+          "lng": 139.6949,
+          "type": "Public Park"
+        },
+        {
+          "name": "Shinjuku Gyoen Greenhouse Path",
+          "lat": 35.6852,
+          "lng": 139.71,
+          "type": "Public Garden"
+        },
+        {
+          "name": "Asakusa Public Promenade",
+          "lat": 35.7118,
+          "lng": 139.7966,
+          "type": "Public Square"
+        },
+        {
+          "name": "Odaiba Seaside Boardwalk",
+          "lat": 35.6295,
+          "lng": 139.7755,
+          "type": "Waterfront"
+        },
+        {
+          "name": "Tokyo Station Brick Plaza",
+          "lat": 35.6812,
+          "lng": 139.7671,
+          "type": "Public Plaza"
+        }
+      ]
+    },
+    {
+      "id": "new-york",
+      "name": "New York",
+      "country": "USA",
+      "tagline": "Skyline Parks, Fountains & Subway Myths",
+      "center": [
+        40.758,
+        -73.9855
+      ],
+      "zoom": 13,
+      "gradient": "from-teal-500 via-cyan-400 to-blue-500",
+      "accent": "#14B8A6",
+      "safeSpots": [
+        {
+          "name": "Central Park Bethesda Terrace",
+          "lat": 40.7739,
+          "lng": -73.9708,
+          "type": "Public Park"
+        },
+        {
+          "name": "Bryant Park Reading Lawn",
+          "lat": 40.7536,
+          "lng": -73.9832,
+          "type": "Public Park"
+        },
+        {
+          "name": "Washington Square Arch Plaza",
+          "lat": 40.7308,
+          "lng": -73.9973,
+          "type": "Public Square"
+        },
+        {
+          "name": "Brooklyn Bridge Park Pier",
+          "lat": 40.7022,
+          "lng": -73.9967,
+          "type": "Waterfront"
+        },
+        {
+          "name": "High Line Sun Deck",
+          "lat": 40.7479,
+          "lng": -74.0049,
+          "type": "Public Park"
+        },
+        {
+          "name": "Lincoln Center Fountain Plaza",
+          "lat": 40.7725,
+          "lng": -73.9835,
+          "type": "Public Plaza"
+        }
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "puz-1",
+      "type": "riddle",
+      "title": "Whisper of the Park",
+      "difficulty": "Easy",
+      "prompt": "I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?",
+      "hint": "Every treasure hunter folds one up or zooms into one on their phone!",
+      "answer": "map",
+      "acceptedAnswers": [
+        "map",
+        "a map",
+        "city map",
+        "treasure map"
+      ],
+      "xp": 60,
+      "coins": 45
+    },
+    {
+      "id": "puz-2",
+      "type": "mcq",
+      "title": "Compass Rose Trivia",
+      "difficulty": "Easy",
+      "prompt": "Which direction sits directly opposite of East on a classic explorer compass?",
+      "hint": "Think of where the sun sets in the evening!",
+      "options": [
+        "North",
+        "West",
+        "South",
+        "Northeast"
+      ],
+      "correctIndex": 1,
+      "xp": 55,
+      "coins": 40
+    },
+    {
+      "id": "puz-3",
+      "type": "pattern",
+      "title": "Sunlit Sequence",
+      "difficulty": "Easy",
+      "prompt": "Spot the next number carved into the fountain rim: 2, 5, 10, 17, 26, ?",
+      "hint": "Look at the gap between neighbors: +3, +5, +7, +9...",
+      "options": [
+        "35",
+        "37",
+        "39",
+        "41"
+      ],
+      "correctIndex": 1,
+      "sequence": [
+        "2",
+        "5",
+        "10",
+        "17",
+        "26",
+        "?"
+      ],
+      "xp": 80,
+      "coins": 60
+    },
+    {
+      "id": "puz-4",
+      "type": "image_id",
+      "title": "Shadow Relic Match",
+      "difficulty": "Easy",
+      "prompt": "Identify the mysterious landmark emblem spotted on the public square archway!",
+      "hint": "It rings out the hour across the entire city and has sweeping hands.",
+      "artId": "clocktower",
+      "options": [
+        "Lighthouse",
+        "Clocktower",
+        "Windmill",
+        "Observatory"
+      ],
+      "correctIndex": 1,
+      "xp": 75,
+      "coins": 55
+    },
+    {
+      "id": "puz-5",
+      "type": "brain_teaser",
+      "title": "The Coin Jar Trick",
+      "difficulty": "Medium",
+      "prompt": "A treasure chest holds 3 gold coins and 2 silver coins. You close your eyes and grab coins until you are 100% sure you have at least 1 gold coin. How many must you grab?",
+      "hint": "Imagine the unluckiest start possible: pulling out every silver coin first.",
+      "options": [
+        "1 coin",
+        "2 coins",
+        "3 coins",
+        "4 coins"
+      ],
+      "correctIndex": 2,
+      "xp": 95,
+      "coins": 75
+    },
+    {
+      "id": "puz-6",
+      "type": "location_clue",
+      "title": "Waterfront Lantern Clue",
+      "difficulty": "Medium",
+      "prompt": "Stand where wooden planks meet salty breezes, ferries toot their horns, and painted arches frame the bay. Which safe public zone holds the stash?",
+      "hint": "Boats and passengers arrive right at this public walkway.",
+      "clueBadge": "Public Promenade • No Entry Fees",
+      "options": [
+        "Private Roof Deck",
+        "Ferry Building Promenade",
+        "Underground Tunnel",
+        "City Power Plant"
+      ],
+      "correctIndex": 1,
+      "xp": 100,
+      "coins": 80
+    },
+    {
+      "id": "puz-7",
+      "type": "qr",
+      "title": "Park Kiosk QR Cipher",
+      "difficulty": "Medium",
+      "prompt": "Scan the public trailhead QR badge below (or tap \"Simulate Scan\" in demo mode) to reveal the secret explorer code!",
+      "hint": "The decoded cipher matches a four-letter word celebrating discovery.",
+      "qrValue": "CITYQUEST-GOLD-2026",
+      "codeAnswer": "QUEST26",
+      "displayLabel": "Trailhead Kiosk #04 — Public Park Entrance",
+      "xp": 110,
+      "coins": 90
+    },
+    {
+      "id": "puz-8",
+      "type": "riddle",
+      "title": "Keeper of Pages",
+      "difficulty": "Medium",
+      "prompt": "I stand open for everyone for free, filled with thousands of worlds, yet I am quieter than a whisper. What public place am I?",
+      "hint": "Borrow adventures here with a tiny card.",
+      "answer": "library",
+      "acceptedAnswers": [
+        "library",
+        "a library",
+        "public library"
+      ],
+      "xp": 90,
+      "coins": 70
+    },
+    {
+      "id": "puz-9",
+      "type": "pattern",
+      "title": "Explorer Tile Lock",
+      "difficulty": "Hard",
+      "prompt": "Crack the ancient mosaic code on the plaza floor: ★ + ★ = 10, ★ + ◆ = 14, ◆ + ▲ = 12. What is ▲?",
+      "hint": "First find ★ (half of 10), then solve for ◆, then subtract from 12!",
+      "sequence": [
+        "★★ = 10",
+        "★◆ = 14",
+        "◆▲ = 12",
+        "▲ = ?"
+      ],
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "correctIndex": 0,
+      "xp": 140,
+      "coins": 110
+    },
+    {
+      "id": "puz-10",
+      "type": "image_id",
+      "title": "Starlit Maritime Crest",
+      "difficulty": "Hard",
+      "prompt": "A brass emblem hangs above the harbor bench. What explorer instrument is carved into this crest?",
+      "hint": "Sailors used it to measure stars above the horizon long before GPS.",
+      "artId": "sextant",
+      "options": [
+        "Telescope",
+        "Astrolabe",
+        "Periscope",
+        "Hourglass"
+      ],
+      "correctIndex": 1,
+      "xp": 135,
+      "coins": 105
+    },
+    {
+      "id": "puz-11",
+      "type": "brain_teaser",
+      "title": "Three Bridges Paradox",
+      "difficulty": "Hard",
+      "prompt": "You cross a bridge carrying 3 keys. At every bridge toll, you gain 2 keys and immediately drop half of all keys you hold (rounded down). Starting with 3, how many keys remain after 2 bridges?",
+      "hint": "Bridge 1: (3+2)=5 -> half rounded down is 2. Now do Bridge 2!",
+      "options": [
+        "1 key",
+        "2 keys",
+        "3 keys",
+        "4 keys"
+      ],
+      "correctIndex": 1,
+      "xp": 150,
+      "coins": 120
+    },
+    {
+      "id": "puz-12",
+      "type": "qr",
+      "title": "Grand Fountain Cipher",
+      "difficulty": "Hard",
+      "prompt": "Activate the holographic QR medallion at the Grand Plaza Fountain to unlock the Legendary Vault key!",
+      "hint": "Press \"Simulate Camera Scan\" if playing virtually without printing the marker.",
+      "qrValue": "CITYQUEST-CROWN-99",
+      "codeAnswer": "CROWN99",
+      "displayLabel": "Grand Plaza Fountain — Central Landmark",
+      "xp": 165,
+      "coins": 140
+    }
+  ],
+  "treasures": [
+    {
+      "id": "tr-1",
+      "name": "Sunbeam Brass Coin",
+      "description": "A gleaming pocket coin once tossed by optimistic travelers into the park fountain.",
+      "rarity": "Common",
+      "artId": "coin",
+      "xp": 80,
+      "coins": 60,
+      "cityId": "san-francisco",
+      "landmark": "Golden Gate Park Music Concourse",
+      "lat": 37.7705,
+      "lng": -122.4664,
+      "puzzleId": "puz-1"
+    },
+    {
+      "id": "tr-2",
+      "name": "Scout Field Compass",
+      "description": "Points faithfully north and sparkles bright turquoise under morning sunlight.",
+      "rarity": "Common",
+      "artId": "compass",
+      "xp": 85,
+      "coins": 65,
+      "cityId": "san-francisco",
+      "landmark": "Yerba Buena Gardens Waterfall",
+      "lat": 37.7848,
+      "lng": -122.4026,
+      "puzzleId": "puz-2"
+    },
+    {
+      "id": "tr-3",
+      "name": "Emerald Postcard Stamp",
+      "description": "Stamped in 1924 from a bustling harborside kiosk overlooking the open bay.",
+      "rarity": "Common",
+      "artId": "stamp",
+      "xp": 75,
+      "coins": 55,
+      "cityId": "london",
+      "landmark": "Covent Garden Piazza",
+      "lat": 51.5117,
+      "lng": -0.124,
+      "puzzleId": "puz-3"
+    },
+    {
+      "id": "tr-4",
+      "name": "Paper Origami Crane",
+      "description": "Folded with shimmer paper and tucked politely beneath a public garden plaque.",
+      "rarity": "Common",
+      "artId": "crane",
+      "xp": 80,
+      "coins": 60,
+      "cityId": "tokyo",
+      "landmark": "Ueno Park Fountain Plaza",
+      "lat": 35.7148,
+      "lng": 139.7734,
+      "puzzleId": "puz-4"
+    },
+    {
+      "id": "tr-5",
+      "name": "Azure Harbor Key",
+      "description": "Unlocks the legend of the old waterfront belltower and hums with sea breeze.",
+      "rarity": "Rare",
+      "artId": "key",
+      "xp": 140,
+      "coins": 120,
+      "cityId": "san-francisco",
+      "landmark": "Ferry Building Promenade",
+      "lat": 37.7955,
+      "lng": -122.3937,
+      "puzzleId": "puz-6"
+    },
+    {
+      "id": "tr-6",
+      "name": "Skyline Spyglass",
+      "description": "Polished brass pocket telescope favored by rooftop photographers and daydreamers.",
+      "rarity": "Rare",
+      "artId": "spyglass",
+      "xp": 150,
+      "coins": 130,
+      "cityId": "new-york",
+      "landmark": "Central Park Bethesda Terrace",
+      "lat": 40.7739,
+      "lng": -73.9708,
+      "puzzleId": "puz-5"
+    },
+    {
+      "id": "tr-7",
+      "name": "Ruby Clockwork Gear",
+      "description": "A ruby-tinted miniature gear symbolizing precision across London’s grand chimes.",
+      "rarity": "Rare",
+      "artId": "gear",
+      "xp": 145,
+      "coins": 125,
+      "cityId": "london",
+      "landmark": "Trafalgar Square Fountain",
+      "lat": 51.508,
+      "lng": -0.1281,
+      "puzzleId": "puz-8"
+    },
+    {
+      "id": "tr-8",
+      "name": "Lantern Festival Charm",
+      "description": "Glows warmly with coral and amber hues whenever a nearby puzzle is solved.",
+      "rarity": "Rare",
+      "artId": "lantern",
+      "xp": 155,
+      "coins": 135,
+      "cityId": "tokyo",
+      "landmark": "Asakusa Public Promenade",
+      "lat": 35.7118,
+      "lng": 139.7966,
+      "puzzleId": "puz-7"
+    },
+    {
+      "id": "tr-9",
+      "name": "Amethyst Map Scroll",
+      "description": "A rolled parchment inked with constellations that guide explorers past midnight.",
+      "rarity": "Epic",
+      "artId": "scroll",
+      "xp": 240,
+      "coins": 210,
+      "cityId": "san-francisco",
+      "landmark": "Palace of Fine Arts Lagoon",
+      "lat": 37.8029,
+      "lng": -122.4484,
+      "puzzleId": "puz-9"
+    },
+    {
+      "id": "tr-10",
+      "name": "Coral Reef Goblet",
+      "description": "Carved from radiant seaside glass and celebrated across harbor carnivals.",
+      "rarity": "Epic",
+      "artId": "goblet",
+      "xp": 250,
+      "coins": 225,
+      "cityId": "new-york",
+      "landmark": "Brooklyn Bridge Park Pier",
+      "lat": 40.7022,
+      "lng": -73.9967,
+      "puzzleId": "puz-10"
+    },
+    {
+      "id": "tr-11",
+      "name": "Violet Astrolabe",
+      "description": "A shimmering star-tracker treasured by master navigators of the grand museums.",
+      "rarity": "Epic",
+      "artId": "astrolabe",
+      "xp": 260,
+      "coins": 230,
+      "cityId": "london",
+      "landmark": "British Museum Great Court",
+      "lat": 51.5194,
+      "lng": -0.127,
+      "puzzleId": "puz-11"
+    },
+    {
+      "id": "tr-12",
+      "name": "Sakura Prism Gem",
+      "description": "Refracts rainbow sparkles across every public boulevard at golden hour.",
+      "rarity": "Epic",
+      "artId": "gem",
+      "xp": 255,
+      "coins": 220,
+      "cityId": "tokyo",
+      "landmark": "Yoyogi Park Central Lawn",
+      "lat": 35.6717,
+      "lng": 139.6949,
+      "puzzleId": "puz-9"
+    },
+    {
+      "id": "tr-13",
+      "name": "Crown of the Explorer",
+      "description": "The mythical golden crown awarded only to adventurers who conquer the hardest city quests.",
+      "rarity": "Legendary",
+      "artId": "crown",
+      "xp": 450,
+      "coins": 400,
+      "cityId": "san-francisco",
+      "landmark": "Union Square Central Terrace",
+      "lat": 37.7879,
+      "lng": -122.4075,
+      "puzzleId": "puz-12"
+    },
+    {
+      "id": "tr-14",
+      "name": "Solar Phoenix Medallion",
+      "description": "Radiates unstoppable golden energy for champions who illuminate every hidden corner.",
+      "rarity": "Legendary",
+      "artId": "phoenix",
+      "xp": 480,
+      "coins": 420,
+      "cityId": "new-york",
+      "landmark": "Washington Square Arch Plaza",
+      "lat": 40.7308,
+      "lng": -73.9973,
+      "puzzleId": "puz-12"
+    }
+  ],
+  "missions": [
+    {
+      "id": "mis-1",
+      "title": "Park Bench Riddler",
+      "description": "Solve a classic explorer riddle in the sunny meadow and snag your first shiny treasure coin!",
+      "difficulty": "Easy",
+      "category": "Riddle Hunt",
+      "cityId": "san-francisco",
+      "landmark": "Golden Gate Park Music Concourse",
+      "puzzleIds": [
+        "puz-1"
+      ],
+      "treasureId": "tr-1",
+      "xpReward": 120,
+      "coinReward": 100,
+      "estimatedTime": "3 min",
+      "featured": true,
+      "isDaily": true
+    },
+    {
+      "id": "mis-2",
+      "title": "True North Dash",
+      "description": "Test your compass instincts at the waterfall gardens to unlock the Scout Field Compass.",
+      "difficulty": "Easy",
+      "category": "Quick Trivia",
+      "cityId": "san-francisco",
+      "landmark": "Yerba Buena Gardens Waterfall",
+      "puzzleIds": [
+        "puz-2"
+      ],
+      "treasureId": "tr-2",
+      "xpReward": 110,
+      "coinReward": 95,
+      "estimatedTime": "2 min",
+      "featured": true
+    },
+    {
+      "id": "mis-3",
+      "title": "Archway Silhouette Spot",
+      "description": "Spot the mystery emblem hiding in plain sight along the sunny promenade.",
+      "difficulty": "Easy",
+      "category": "Visual Hunt",
+      "cityId": "tokyo",
+      "landmark": "Ueno Park Fountain Plaza",
+      "puzzleIds": [
+        "puz-4"
+      ],
+      "treasureId": "tr-4",
+      "xpReward": 130,
+      "coinReward": 110,
+      "estimatedTime": "3 min"
+    },
+    {
+      "id": "mis-4",
+      "title": "Waterfront Lantern Trail",
+      "description": "Follow the harbor breeze clue and crack the trailhead QR cipher to earn the Azure Harbor Key.",
+      "difficulty": "Medium",
+      "category": "Two-Stage Hunt",
+      "cityId": "san-francisco",
+      "landmark": "Ferry Building Promenade",
+      "puzzleIds": [
+        "puz-6",
+        "puz-7"
+      ],
+      "treasureId": "tr-5",
+      "xpReward": 240,
+      "coinReward": 200,
+      "estimatedTime": "7 min",
+      "featured": true
+    },
+    {
+      "id": "mis-5",
+      "title": "Skyline Coin Trickster",
+      "description": "Outsmart the park bench brain teaser and decode the fountain sequence for a Rare Spyglass.",
+      "difficulty": "Medium",
+      "category": "Logic & Pattern",
+      "cityId": "new-york",
+      "landmark": "Central Park Bethesda Terrace",
+      "puzzleIds": [
+        "puz-5",
+        "puz-3"
+      ],
+      "treasureId": "tr-6",
+      "xpReward": 250,
+      "coinReward": 215,
+      "estimatedTime": "6 min"
+    },
+    {
+      "id": "mis-6",
+      "title": "Whispering Pages Quest",
+      "description": "Visit the grand public square, answer the quiet riddle, and collect the Ruby Clockwork Gear.",
+      "difficulty": "Medium",
+      "category": "Culture Trail",
+      "cityId": "london",
+      "landmark": "Trafalgar Square Fountain",
+      "puzzleIds": [
+        "puz-8",
+        "puz-4"
+      ],
+      "treasureId": "tr-7",
+      "xpReward": 235,
+      "coinReward": 195,
+      "estimatedTime": "6 min"
+    },
+    {
+      "id": "mis-7",
+      "title": "Lagoon Constellation Vault",
+      "description": "A dramatic 3-step challenge combining mosaic tile math, a starlight crest, and a QR unlock!",
+      "difficulty": "Hard",
+      "category": "Multi-Step Expedition",
+      "cityId": "san-francisco",
+      "landmark": "Palace of Fine Arts Lagoon",
+      "puzzleIds": [
+        "puz-9",
+        "puz-10",
+        "puz-12"
+      ],
+      "treasureId": "tr-13",
+      "xpReward": 520,
+      "coinReward": 460,
+      "estimatedTime": "14 min",
+      "featured": true
+    },
+    {
+      "id": "mis-8",
+      "title": "Three Bridges Odyssey",
+      "description": "Conquer the harbor paradox, identify the maritime crest, and unlock the Violet Astrolabe.",
+      "difficulty": "Hard",
+      "category": "Grand Mystery",
+      "cityId": "london",
+      "landmark": "British Museum Great Court",
+      "puzzleIds": [
+        "puz-11",
+        "puz-10",
+        "puz-7"
+      ],
+      "treasureId": "tr-11",
+      "xpReward": 480,
+      "coinReward": 410,
+      "estimatedTime": "12 min"
+    },
+    {
+      "id": "mis-9",
+      "title": "Solar Phoenix Finale",
+      "description": "Our ultimate multi-location hunt uniting patterns, paradoxes, and the Grand Fountain QR Cipher.",
+      "difficulty": "Hard",
+      "category": "Legendary Quest",
+      "cityId": "new-york",
+      "landmark": "Washington Square Arch Plaza",
+      "puzzleIds": [
+        "puz-9",
+        "puz-11",
+        "puz-12"
+      ],
+      "treasureId": "tr-14",
+      "xpReward": 560,
+      "coinReward": 500,
+      "estimatedTime": "15 min"
+    }
+  ],
+  "demoPlayers": [
+    {
+      "id": "bot-1",
+      "username": "NovaScout",
+      "avatarId": "fox",
+      "xp": 3420,
+      "dailyXp": 420,
+      "weeklyXp": 1480,
+      "treasures": 11,
+      "missions": 7,
+      "isFriend": true,
+      "city": "San Francisco"
+    },
+    {
+      "id": "bot-2",
+      "username": "AtlasKay",
+      "avatarId": "astro",
+      "xp": 3180,
+      "dailyXp": 390,
+      "weeklyXp": 1290,
+      "treasures": 10,
+      "missions": 6,
+      "isFriend": true,
+      "city": "London"
+    },
+    {
+      "id": "bot-3",
+      "username": "SunnyPixel",
+      "avatarId": "cat",
+      "xp": 2890,
+      "dailyXp": 510,
+      "weeklyXp": 1620,
+      "treasures": 9,
+      "missions": 6,
+      "isFriend": false,
+      "city": "Tokyo"
+    },
+    {
+      "id": "bot-4",
+      "username": "CompassKid",
+      "avatarId": "explorer",
+      "xp": 2640,
+      "dailyXp": 310,
+      "weeklyXp": 1110,
+      "treasures": 8,
+      "missions": 5,
+      "isFriend": true,
+      "city": "New York"
+    },
+    {
+      "id": "bot-5",
+      "username": "TurboMilo",
+      "avatarId": "panda",
+      "xp": 2320,
+      "dailyXp": 270,
+      "weeklyXp": 960,
+      "treasures": 7,
+      "missions": 5,
+      "isFriend": false,
+      "city": "San Francisco"
+    },
+    {
+      "id": "bot-6",
+      "username": "RubyQuest",
+      "avatarId": "owl",
+      "xp": 2050,
+      "dailyXp": 460,
+      "weeklyXp": 1340,
+      "treasures": 6,
+      "missions": 4,
+      "isFriend": true,
+      "city": "London"
+    },
+    {
+      "id": "bot-7",
+      "username": "CoralDrift",
+      "avatarId": "dolphin",
+      "xp": 1780,
+      "dailyXp": 215,
+      "weeklyXp": 780,
+      "treasures": 5,
+      "missions": 4,
+      "isFriend": false,
+      "city": "Tokyo"
+    },
+    {
+      "id": "bot-8",
+      "username": "BoltZara",
+      "avatarId": "rocket",
+      "xp": 1490,
+      "dailyXp": 340,
+      "weeklyXp": 890,
+      "treasures": 4,
+      "missions": 3,
+      "isFriend": true,
+      "city": "New York"
+    },
+    {
+      "id": "bot-9",
+      "username": "MintyPip",
+      "avatarId": "frog",
+      "xp": 1120,
+      "dailyXp": 185,
+      "weeklyXp": 540,
+      "treasures": 3,
+      "missions": 2,
+      "isFriend": false,
+      "city": "San Francisco"
+    },
+    {
+      "id": "bot-10",
+      "username": "GoldLeaf",
+      "avatarId": "fox",
+      "xp": 790,
+      "dailyXp": 120,
+      "weeklyXp": 390,
+      "treasures": 2,
+      "missions": 1,
+      "isFriend": false,
+      "city": "London"
+    }
+  ],
+  "users": [
+    {
+      "id": "demo-player-1",
+      "username": "CaptainSunny",
+      "email": "demo@cityquest.app",
+      "password": "play",
+      "avatarId": "explorer",
+      "xp": 480,
+      "dailyXp": 210,
+      "weeklyXp": 480,
+      "coins": 360,
+      "totalCoinsEarned": 360,
+      "collectedTreasures": [
+        "tr-1"
+      ],
+      "completedMissions": [
+        "mis-1"
+      ],
+      "solvedPuzzles": [
+        "puz-1"
+      ],
+      "unlockedAchievements": [
+        "first-treasure"
+      ],
+      "visitedCities": [
+        "san-francisco"
+      ],
+      "mysteryCompleted": 0,
+      "role": "player",
+      "createdAt": "2026-12-26T06:43:43.050Z"
+    },
+    {
+      "id": "plr-1798267492865",
+      "username": "officer@agriai.ai",
+      "email": "officer@agriai.ai@cityquest.app",
+      "password": "password",
+      "avatarId": "fox",
+      "xp": 442,
+      "dailyXp": 442,
+      "weeklyXp": 442,
+      "coins": 382,
+      "totalCoinsEarned": 382,
+      "collectedTreasures": [
+        "tr-2"
+      ],
+      "completedMissions": [],
+      "solvedPuzzles": [],
+      "unlockedAchievements": [
+        "first-treasure"
+      ],
+      "visitedCities": [
+        "san-francisco"
+      ],
+      "mysteryCompleted": 0,
+      "role": "player",
+      "createdAt": "2026-12-26T06:44:52.865Z",
+      "updatedAt": "2026-12-26T07:17:58.524Z"
+    }
+  ],
+  "missionCompletions": [
+    {
+      "id": "mc-seed-1",
+      "playerId": "demo-player-1",
+      "username": "CaptainSunny",
+      "missionId": "mis-1",
+      "missionTitle": "Park Bench Riddler",
+      "difficulty": "Easy",
+      "completedAt": "2026-12-26T06:43:43.050Z"
+    }
+  ]
+}
