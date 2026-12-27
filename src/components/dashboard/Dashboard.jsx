@@ -62,7 +62,7 @@ export default function Dashboard({
             className="btn-yellow text-base sm:text-lg px-7 py-4 rounded-2xl w-full sm:w-auto flex-shrink-0"
           >
             <Compass className="w-6 h-6" />
-            OPEN 26 GAMES
+            OPEN 100 GAMES
           </button>
         </div>
 
@@ -87,7 +87,7 @@ export default function Dashboard({
         </div>
       </section>
 
-      {/* Friv-Style 20 Games Arcade Promo Banner */}
+      {/* Friv-Style 100 Games Arcade Promo Banner */}
       <section className="rounded-[2rem] bg-gradient-to-r from-fuchsia-600 via-purple-600 to-blue-600 p-5 text-white shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 bg-yellow-300 text-slate-900 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">
