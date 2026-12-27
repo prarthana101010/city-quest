@@ -69,6 +69,8 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
   const [isFs, setIsFs] = useState(() => isFullscreenActive());
   const wasActiveGameRef = useRef(false);
 
+  const activeGame = useMemo(() => ARCADE_GAMES.find((g) => g.id === activeId) || null, [activeId]);
+
   useEffect(() => {
     wasActiveGameRef.current = Boolean(activeGame);
   }, [activeGame]);
@@ -85,8 +87,6 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
       }
     };
   }, []);
-
-  const activeGame = useMemo(() => ARCADE_GAMES.find((g) => g.id === activeId) || null, [activeId]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
