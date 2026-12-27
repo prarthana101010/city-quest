@@ -51,6 +51,7 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
   const [favs, setFavs] = useState(() => readJson(STORAGE_FAVS, ['city-quest-run', 'flappy-sky', 'dino-dash']));
   const [isFs, setIsFs] = useState(() => isFullscreenActive());
   const wasActiveGameRef = useRef(false);
+  const activeGame = useMemo(() => ARCADE_GAMES.find((g) => g.id === activeId) || null, [activeId]);
 
   useEffect(() => {
     wasActiveGameRef.current = Boolean(activeGame);
@@ -68,8 +69,6 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
       }
     };
   }, []);
-
-  const activeGame = useMemo(() => ARCADE_GAMES.find((g) => g.id === activeId) || null, [activeId]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
