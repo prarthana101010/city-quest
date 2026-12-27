@@ -10,7 +10,7 @@ const PRIMARY_ITEMS = [
 ];
 
 const SIDEBAR_ITEMS = [
-  { id: 'arcade', label: '26 Games Arcade', icon: LayoutGrid, color: 'text-fuchsia-600', activeBg: 'bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white' },
+  { id: 'arcade', label: '100 Games Arcade', icon: LayoutGrid, color: 'text-fuchsia-600', activeBg: 'bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white' },
   { id: 'play', label: 'City Treasure Run', icon: Gamepad2, color: 'text-orange-500', activeBg: 'bg-gradient-to-r from-orange-400 to-rose-500 text-white' },
   { id: 'dashboard', label: 'Home', icon: Home, color: 'text-blue-600', activeBg: 'bg-blue-500 text-white' },
   { id: 'map', label: 'City Map', icon: Map, color: 'text-teal-600', activeBg: 'bg-teal-500 text-white' },
@@ -43,7 +43,7 @@ export function SideNav({ activeTab, onNavigate }) {
               <span>{item.label}</span>
               {item.id === 'arcade' && !active && (
                 <span className="ml-auto text-[10px] font-extrabold bg-fuchsia-100 text-fuchsia-700 px-2 py-0.5 rounded-full">
-                  26
+                  100
                 </span>
               )}
               {item.id === 'play' && !active && (

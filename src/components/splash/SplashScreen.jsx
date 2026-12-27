@@ -86,7 +86,7 @@ export default function SplashScreen({ onGetStarted, onLogin, onInstantPlay, onO
             className="btn-orange w-full sm:w-auto text-lg px-9 py-4 rounded-2xl"
           >
             <Gamepad2 className="w-6 h-6" />
-            PLAY 26 GAMES
+            PLAY 100 GAMES
           </button>
           <button
             onClick={onGetStarted}

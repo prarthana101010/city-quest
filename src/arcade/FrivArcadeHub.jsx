@@ -35,6 +35,23 @@ import {
   QrCipherGame,
   LandmarkSpyGame,
 } from './games/QuizArcadeGames.jsx';
+import {
+  HighwayRacerEngine,
+  MotoStuntHillEngine,
+  DragRaceEngine,
+  DriftArenaEngine,
+} from './games/RacingEngines.jsx';
+import {
+  EndlessRunnerEngine,
+  WaveShooterEngine,
+  CatchDodgeEngine,
+} from './games/ActionArcadeEngines.jsx';
+import {
+  TimingBarSportsEngine,
+  PianoRushEngine,
+  ReflexGridEngine,
+  SpeedQuizEngine,
+} from './games/SportsPuzzleEngines.jsx';
 
 const STORAGE_SCORES = 'cityquest_arcade_highscores_v1';
 const STORAGE_FAVS = 'cityquest_arcade_favs_v1';
@@ -51,7 +68,6 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
   const [favs, setFavs] = useState(() => readJson(STORAGE_FAVS, ['city-quest-run', 'flappy-sky', 'dino-dash']));
   const [isFs, setIsFs] = useState(() => isFullscreenActive());
   const wasActiveGameRef = useRef(false);
-  const activeGame = useMemo(() => ARCADE_GAMES.find((g) => g.id === activeId) || null, [activeId]);
 
   useEffect(() => {
     wasActiveGameRef.current = Boolean(activeGame);
@@ -69,6 +85,8 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
       }
     };
   }, []);
+
+  const activeGame = useMemo(() => ARCADE_GAMES.find((g) => g.id === activeId) || null, [activeId]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -133,6 +151,24 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
 
   const renderGame = (id) => {
     const props = { onScore: (s) => handleScore(id, s), playFx };
+    const meta = ARCADE_GAMES.find((g) => g.id === id);
+    if (meta?.engine) {
+      const { type, props: ep } = meta.engine;
+      switch (type) {
+        case 'highway': return <HighwayRacerEngine {...ep} {...props} />;
+        case 'hill': return <MotoStuntHillEngine {...ep} {...props} />;
+        case 'drag': return <DragRaceEngine {...ep} {...props} />;
+        case 'drift': return <DriftArenaEngine {...ep} {...props} />;
+        case 'runner': return <EndlessRunnerEngine {...ep} {...props} />;
+        case 'shooter': return <WaveShooterEngine {...ep} {...props} />;
+        case 'catch': return <CatchDodgeEngine {...ep} {...props} />;
+        case 'sports': return <TimingBarSportsEngine {...ep} {...props} />;
+        case 'piano': return <PianoRushEngine {...ep} {...props} />;
+        case 'reflex': return <ReflexGridEngine {...ep} {...props} />;
+        case 'quiz': return <SpeedQuizEngine {...ep} {...props} />;
+        default: return null;
+      }
+    }
     switch (id) {
       case 'flappy-sky': return <FlappyGame {...props} />;
       case 'brick-breaker': return <BrickBreakerGame {...props} />;
@@ -163,34 +199,34 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
     }
   };
 
-  // Active Game Fullscreen Stage View — fills 100% of the screen
+  // Active Game Fullscreen Stage View
   if (activeGame) {
     return (
-      <div className="fixed inset-0 z-[900] w-screen h-[100dvh] overflow-hidden flex flex-col bg-slate-950">
-        <div className={`flex-shrink-0 z-20 pt-safe bg-gradient-to-r ${activeGame.gradient} px-3 sm:px-5 py-2 text-white shadow-md flex items-center justify-between gap-2`}>
-          <div className="flex items-center gap-2 min-w-0">
+      <div className="fixed inset-0 z-[900] w-screen h-[100dvh] overflow-y-auto flex flex-col bg-gradient-to-br from-sky-50 via-white to-purple-50">
+        <div className={`sticky top-0 z-20 pt-safe bg-gradient-to-r ${activeGame.gradient} px-3 sm:px-5 py-2.5 text-white shadow-md flex items-center justify-between gap-2`}>
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={closeActiveGame}
-              className="btn-game bg-white/25 hover:bg-white/35 text-white border border-white/40 py-1.5 px-3 text-xs rounded-xl flex-shrink-0"
+              className="btn-game bg-white/25 hover:bg-white/35 text-white border border-white/40 py-2 px-3 text-xs rounded-xl flex-shrink-0"
             >
               <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">All Games</span>
             </button>
             <div className="min-w-0">
-              <h2 className="font-display text-sm sm:text-lg font-bold leading-none drop-shadow truncate">
+              <h2 className="font-display text-base sm:text-xl font-bold leading-none drop-shadow truncate">
                 {activeGame.emoji} {activeGame.title}
               </h2>
-              <p className="text-[10px] sm:text-[11px] font-bold text-white/90 mt-0.5 truncate">{activeGame.controls}</p>
+              <p className="text-[11px] font-bold text-white/90 mt-0.5 truncate">{activeGame.controls}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="inline-flex items-center gap-1 bg-white/25 px-2.5 py-1 rounded-full text-xs font-extrabold">
+            <span className="inline-flex items-center gap-1 bg-white/25 px-2.5 py-1.5 rounded-full text-xs font-extrabold">
               <Trophy className="w-3.5 h-3.5 text-yellow-200" />
               {highScores[activeGame.id] || 0}
             </span>
             <button
               onClick={toggleFullscreen}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/25 hover:bg-white/35 border border-white/40 flex items-center justify-center text-white transition"
+              className="w-9 h-9 rounded-xl bg-white/25 hover:bg-white/35 border border-white/40 flex items-center justify-center text-white transition"
               title={isFs ? 'Exit Fullscreen' : 'Fullscreen'}
               aria-label={isFs ? 'Exit Fullscreen' : 'Enter Fullscreen'}
             >
@@ -199,8 +235,28 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 w-full h-full flex items-center justify-center overflow-hidden pb-safe">
-          {renderGame(activeGame.id)}
+        <div className="flex-1 flex flex-col justify-center p-3 sm:p-6 max-w-5xl w-full mx-auto">
+          <div className="game-card p-3 sm:p-6 bg-white/95 shadow-card-hover">
+            {renderGame(activeGame.id)}
+          </div>
+        </div>
+
+        {/* Mini Friv Strip tucked cleanly at bottom */}
+        <div className="px-3 sm:px-5 pb-3 pb-safe max-w-5xl w-full mx-auto">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
+            {ARCADE_GAMES.filter((g) => g.id !== activeGame.id).slice(0, 10).map((g) => (
+              <button
+                key={g.id}
+                onClick={() => launchGame(g)}
+                className={`flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${g.gradient} border-2 border-white shadow flex flex-col items-center justify-center hover:scale-105 transition`}
+              >
+                <span className="text-xl">{g.emoji}</span>
+                <span className="text-[8px] font-extrabold text-white drop-shadow px-0.5 truncate w-full text-center">
+                  {g.title.split(' ')[0]}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -213,14 +269,14 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
       <div className="rounded-[2rem] bg-gradient-to-r from-fuchsia-600 via-purple-600 to-blue-600 p-5 sm:p-6 text-white shadow-card-hover flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 bg-yellow-300 text-slate-900 text-[11px] font-extrabold px-3 py-0.5 rounded-full mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> {ARCADE_GAMES.length} PLAYABLE GAMES (ACTION + Q&amp;A)
+            <Sparkles className="w-3.5 h-3.5" /> {ARCADE_GAMES.length} PLAYABLE GAMES (RACING, BIKES, CARS + MORE!)
           </div>
           <h1 className="font-display text-2xl sm:text-4xl font-bold flex items-center gap-2">
             <Gamepad2 className="w-8 h-8 text-yellow-300" />
             City Quest Game Arcade
           </h1>
           <p className="text-purple-100 text-xs sm:text-sm font-bold mt-1">
-            Just like Friv — click any colourful tile to play instantly! Earn XP &amp; Coins in every game.
+            Cars, Superbikes, Drift, Hill Stunts, Action, Sports, Puzzle &amp; Quizzes — tap any tile to play full screen!
           </p>
         </div>
 
@@ -250,6 +306,13 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
               >
                 <span>{c.emoji}</span>
                 <span>{c.label}</span>
+                <span className="text-[10px] opacity-80">
+                  {c.id === 'all'
+                    ? ARCADE_GAMES.length
+                    : c.id === 'favs'
+                    ? favs.length
+                    : ARCADE_GAMES.filter((g) => g.category === c.id).length}
+                </span>
               </button>
             );
           })}

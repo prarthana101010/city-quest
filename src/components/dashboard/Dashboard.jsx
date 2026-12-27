@@ -94,10 +94,10 @@ export default function Dashboard({
             🎮 Friv-Style Portal
           </div>
           <h2 className="font-display text-xl sm:text-2xl font-bold mt-1">
-            26 Playable Games (Action + Q&amp;A)!
+            100 Playable Games (Racing, Bikes, Cars &amp; More)!
           </h2>
           <p className="text-xs sm:text-sm font-bold text-purple-100">
-            Flappy Bird, Snake, Dino Dash, Space Blaster, 2048, Pong, Riddles, Trivia, Brain Teasers, Pattern Locks &amp; QR Ciphers!
+            Superbikes, GT Highway, F1, Drift, Hill Stunts, Drag Races, Action, Sports, Puzzle &amp; Quizzes — all full screen!
           </p>
         </div>
         <button
