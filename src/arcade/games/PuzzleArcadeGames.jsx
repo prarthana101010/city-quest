@@ -80,23 +80,25 @@ export function Game2048({ onScore, playFx }) {
   };
 
   return (
-    <div className="max-w-sm mx-auto space-y-3 text-center">
-      <div className="flex items-center justify-between">
-        <span className="font-display font-bold text-lg text-purple-700">Score: {score}</span>
-        <button onClick={() => { setGrid(addRandom(addRandom(emptyGrid()))); setScore(0); }} className="btn-blue text-xs py-2 px-3">New Game</button>
-      </div>
-      <div className="grid grid-cols-4 gap-2 bg-slate-300 p-2.5 rounded-3xl shadow-inner">
-        {grid.map((v, i) => (
-          <div key={i} className={`h-16 sm:h-20 rounded-2xl flex items-center justify-center font-display font-bold text-2xl transition ${colorMap[v] || 'bg-indigo-600 text-white'}`}>
-            {v || ''}
-          </div>
-        ))}
-      </div>
-      <div className="grid grid-cols-3 gap-2 max-w-[200px] mx-auto pt-1">
-        <div /><button onClick={() => move('up')} className="btn-purple py-2 text-xs">▲</button><div />
-        <button onClick={() => move('left')} className="btn-purple py-2 text-xs">◀</button>
-        <button onClick={() => move('down')} className="btn-purple py-2 text-xs">▼</button>
-        <button onClick={() => move('right')} className="btn-purple py-2 text-xs">▶</button>
+    <div className="w-full h-full bg-gradient-to-br from-purple-50 via-white to-amber-50 p-4 sm:p-6 flex flex-col items-center justify-center overflow-y-auto gap-3 text-center">
+      <div className="w-full max-w-md space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="font-display font-bold text-lg text-purple-700">Score: {score}</span>
+          <button onClick={() => { setGrid(addRandom(addRandom(emptyGrid()))); setScore(0); }} className="btn-blue text-xs py-2 px-3">New Game</button>
+        </div>
+        <div className="grid grid-cols-4 gap-2 bg-slate-300 p-2.5 rounded-3xl shadow-inner">
+          {grid.map((v, i) => (
+            <div key={i} className={`h-16 sm:h-20 rounded-2xl flex items-center justify-center font-display font-bold text-2xl transition ${colorMap[v] || 'bg-indigo-600 text-white'}`}>
+              {v || ''}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-3 gap-2 max-w-[200px] mx-auto pt-1">
+          <div /><button onClick={() => move('up')} className="btn-purple py-2 text-xs">▲</button><div />
+          <button onClick={() => move('left')} className="btn-purple py-2 text-xs">◀</button>
+          <button onClick={() => move('down')} className="btn-purple py-2 text-xs">▼</button>
+          <button onClick={() => move('right')} className="btn-purple py-2 text-xs">▶</button>
+        </div>
       </div>
     </div>
   );
@@ -135,20 +137,20 @@ export function MemoryMatchGame({ onScore, playFx }) {
   const done = deck.every((c) => c.matched);
 
   return (
-    <div className="max-w-md mx-auto space-y-3 text-center">
+    <div className="w-full h-full bg-gradient-to-br from-sky-50 via-white to-indigo-50 p-4 sm:p-6 flex flex-col justify-between gap-3 text-center">
       <div className="flex items-center justify-between">
-        <span className="font-display font-bold text-lg text-blue-700">Moves: {moves}</span>
+        <span className="font-display font-bold text-lg sm:text-xl text-blue-700">Moves: {moves}</span>
         <button onClick={() => { setDeck(buildDeck()); setFlipped([]); setMoves(0); }} className="btn-teal text-xs py-2 px-3">Shuffle</button>
       </div>
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="flex-1 min-h-0 grid grid-cols-4 grid-rows-4 gap-2.5 sm:gap-3">
         {deck.map((c, i) => {
           const open = c.matched || flipped.includes(i);
           return (
             <button
               key={c.id}
               onClick={() => flip(i)}
-              className={`h-20 rounded-2xl border-4 text-3xl flex items-center justify-center shadow-md transition ${
-                open ? 'bg-white border-yellow-300 scale-105' : 'bg-gradient-to-br from-blue-500 to-purple-600 border-white text-white font-display font-bold'
+              className={`w-full h-full rounded-2xl border-4 text-4xl sm:text-5xl flex items-center justify-center shadow-md transition ${
+                open ? 'bg-white border-yellow-300 scale-[1.02]' : 'bg-gradient-to-br from-blue-500 to-purple-600 border-white text-white font-display font-bold'
               }`}
             >
               {open ? c.icon : '?'}
@@ -200,22 +202,24 @@ export function TicTacToeGame({ onScore, playFx }) {
   };
 
   return (
-    <div className="max-w-xs mx-auto space-y-4 text-center">
-      <div className="flex justify-center gap-2">
-        <button onClick={() => { setVsAi(true); setBoard(Array(9).fill(null)); setXTurn(true); }} className={`px-3 py-1.5 rounded-xl font-bold text-xs ${vsAi ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-600'}`}>vs AI</button>
-        <button onClick={() => { setVsAi(false); setBoard(Array(9).fill(null)); setXTurn(true); }} className={`px-3 py-1.5 rounded-xl font-bold text-xs ${!vsAi ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'}`}>2 Players</button>
+    <div className="w-full h-full bg-gradient-to-br from-sky-50 via-white to-purple-50 p-4 sm:p-6 flex flex-col items-center justify-center gap-4 text-center">
+      <div className="w-full max-w-md space-y-4">
+        <div className="flex justify-center gap-2">
+          <button onClick={() => { setVsAi(true); setBoard(Array(9).fill(null)); setXTurn(true); }} className={`px-4 py-2 rounded-xl font-bold text-sm ${vsAi ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-600'}`}>vs AI</button>
+          <button onClick={() => { setVsAi(false); setBoard(Array(9).fill(null)); setXTurn(true); }} className={`px-4 py-2 rounded-xl font-bold text-sm ${!vsAi ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'}`}>2 Players</button>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {board.map((v, i) => (
+            <button key={i} onClick={() => play(i)} className="h-28 sm:h-32 rounded-3xl bg-white border-4 border-sky-200 shadow-md font-display text-5xl font-bold flex items-center justify-center hover:bg-sky-50">
+              <span className={v === 'X' ? 'text-blue-600' : 'text-rose-500'}>{v}</span>
+            </button>
+          ))}
+        </div>
+        <div className="font-display font-bold text-xl text-slate-800">
+          {winner === 'DRAW' ? "It's a Draw!" : winner ? `🎉 ${winner} Wins!` : `${xTurn ? 'X' : 'O'}'s Turn`}
+        </div>
+        <button onClick={() => { setBoard(Array(9).fill(null)); setXTurn(true); }} className="btn-orange w-full py-3">Restart</button>
       </div>
-      <div className="grid grid-cols-3 gap-2.5">
-        {board.map((v, i) => (
-          <button key={i} onClick={() => play(i)} className="h-24 rounded-3xl bg-white border-4 border-sky-200 shadow-md font-display text-4xl font-bold flex items-center justify-center hover:bg-sky-50">
-            <span className={v === 'X' ? 'text-blue-600' : 'text-rose-500'}>{v}</span>
-          </button>
-        ))}
-      </div>
-      <div className="font-display font-bold text-lg text-slate-800">
-        {winner === 'DRAW' ? "It's a Draw!" : winner ? `🎉 ${winner} Wins!` : `${xTurn ? 'X' : 'O'}'s Turn`}
-      </div>
-      <button onClick={() => { setBoard(Array(9).fill(null)); setXTurn(true); }} className="btn-orange w-full py-2.5">Restart</button>
     </div>
   );
 }
@@ -269,35 +273,37 @@ export function MinesweeperGame({ onScore, playFx }) {
   };
 
   return (
-    <div className="max-w-sm mx-auto text-center space-y-3">
-      <div className="flex justify-between items-center">
-        <span className="font-display font-bold text-slate-800">💣 {MINES} Bombs</span>
-        <button onClick={() => { setBoard(makeBoard()); setStatus('playing'); }} className="btn-blue text-xs py-2 px-3">New Map</button>
-      </div>
-      <div className="grid grid-cols-7 gap-1.5 bg-slate-200 p-2 rounded-3xl">
-        {board.map((c, i) => (
-          <button
-            key={i}
-            onClick={() => reveal(i)}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              if (c.open || status !== 'playing') return;
-              setBoard(board.map((x, k) => (k === i ? { ...x, flag: !x.flag } : x)));
-            }}
-            className={`h-10 rounded-xl font-display font-bold text-sm flex items-center justify-center transition ${
-              c.open ? (c.mine ? 'bg-rose-500 text-white' : 'bg-white text-blue-700') : 'bg-teal-400 hover:bg-teal-300 text-white shadow-sm'
-            }`}
-          >
-            {c.open ? (c.mine ? '💣' : c.count || '') : c.flag ? '🚩' : ''}
-          </button>
-        ))}
-      </div>
-      {status !== 'playing' && (
-        <div className={`font-display font-bold text-lg ${status === 'won' ? 'text-emerald-600' : 'text-rose-600'}`}>
-          {status === 'won' ? '🎉 Treasure Cleared!' : '💥 Boom! Try Again!'}
+    <div className="w-full h-full bg-gradient-to-br from-teal-50 via-white to-sky-50 p-4 sm:p-6 flex flex-col items-center justify-center overflow-y-auto text-center gap-3">
+      <div className="w-full max-w-lg space-y-3">
+        <div className="flex justify-between items-center">
+          <span className="font-display font-bold text-lg text-slate-800">💣 {MINES} Bombs</span>
+          <button onClick={() => { setBoard(makeBoard()); setStatus('playing'); }} className="btn-blue text-xs py-2 px-3">New Map</button>
         </div>
-      )}
-      <p className="text-[11px] font-bold text-slate-500">Left click reveal • Right click flag</p>
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-2 bg-slate-200 p-2.5 rounded-3xl">
+          {board.map((c, i) => (
+            <button
+              key={i}
+              onClick={() => reveal(i)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                if (c.open || status !== 'playing') return;
+                setBoard(board.map((x, k) => (k === i ? { ...x, flag: !x.flag } : x)));
+              }}
+              className={`aspect-square rounded-xl font-display font-bold text-base sm:text-lg flex items-center justify-center transition ${
+                c.open ? (c.mine ? 'bg-rose-500 text-white' : 'bg-white text-blue-700') : 'bg-teal-400 hover:bg-teal-300 text-white shadow-sm'
+              }`}
+            >
+              {c.open ? (c.mine ? '💣' : c.count || '') : c.flag ? '🚩' : ''}
+            </button>
+          ))}
+        </div>
+        {status !== 'playing' && (
+          <div className={`font-display font-bold text-lg ${status === 'won' ? 'text-emerald-600' : 'text-rose-600'}`}>
+            {status === 'won' ? '🎉 Treasure Cleared!' : '💥 Boom! Try Again!'}
+          </div>
+        )}
+        <p className="text-xs font-bold text-slate-500">Left click reveal • Right click flag</p>
+      </div>
     </div>
   );
 }
@@ -358,17 +364,19 @@ export function SimonGame({ onScore, playFx }) {
   });
 
   return (
-    <div className="max-w-xs mx-auto text-center space-y-4">
-      <div className="font-display font-bold text-lg text-purple-700">Level: {seq.length}</div>
-      <div className="grid grid-cols-2 gap-3">
+    <div className="w-full h-full bg-gradient-to-br from-slate-900 to-purple-950 p-4 sm:p-6 text-center flex flex-col justify-between gap-4">
+      <div className="font-display font-bold text-xl sm:text-2xl text-yellow-300">Level: {seq.length}</div>
+      <div className="flex-1 min-h-0 grid grid-cols-2 grid-rows-2 gap-3 sm:gap-5">
         {pads.map((p) => (
-          <button key={p.id} onClick={() => press(p.id)} className={`h-28 rounded-3xl shadow-lg font-display font-bold text-2xl text-white transition ${lit === p.id ? p.lit : p.bg}`}>
+          <button key={p.id} onClick={() => press(p.id)} className={`w-full h-full rounded-3xl shadow-lg font-display font-bold text-4xl sm:text-5xl text-white transition ${lit === p.id ? p.lit : p.bg}`}>
             {p.label}
           </button>
         ))}
       </div>
-      <div className="text-sm font-bold text-slate-700">{msg}</div>
-      <button onClick={start} className="btn-purple w-full py-3">Start / Restart</button>
+      <div className="flex flex-col items-center gap-2">
+        <div className="text-sm sm:text-base font-bold text-white/90">{msg}</div>
+        <button onClick={start} className="btn-purple px-8 py-3">Start / Restart</button>
+      </div>
     </div>
   );
 }
@@ -421,31 +429,29 @@ export function BubblePopGame({ onScore, playFx }) {
   };
 
   return (
-    <div className="max-w-lg mx-auto space-y-3 text-center">
-      <div className="flex justify-between font-display font-bold text-lg text-slate-900">
-        <span>🫧 Score: {score}</span>
-        <span>⏱ {timeLeft}s</span>
+    <div className="relative w-full h-full bg-gradient-to-br from-sky-100 via-purple-50 to-teal-100 overflow-hidden">
+      <div className="pointer-events-none absolute top-3 inset-x-4 z-10 flex justify-between font-display font-bold text-lg sm:text-xl text-slate-900">
+        <span className="bg-white/80 backdrop-blur-sm px-3.5 py-1 rounded-full shadow">🫧 Score: {score}</span>
+        <span className="bg-white/80 backdrop-blur-sm px-3.5 py-1 rounded-full shadow">⏱ {timeLeft}s</span>
       </div>
-      <div className="relative h-80 rounded-3xl bg-gradient-to-br from-sky-100 via-purple-50 to-teal-100 border-4 border-white shadow-inner overflow-hidden">
-        {bubbles.map((b) => (
-          <button
-            key={b.id}
-            onClick={() => pop(b)}
-            style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.size, height: b.size }}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br ${b.gold ? 'from-yellow-200 to-amber-400 ring-2 ring-white' : b.hue} shadow-lg border-2 border-white/70 active:scale-75 transition flex items-center justify-center text-white font-bold text-xs`}
-          >
-            {b.gold ? '★' : ''}
-          </button>
-        ))}
-        {!running && (
-          <div className="absolute inset-0 bg-slate-900/35 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl p-5 shadow-xl border-4 border-teal-300 space-y-2.5">
-              <div className="font-display text-2xl font-bold text-slate-900">{timeLeft === 0 ? `Score: ${score}!` : 'Bubble Pop Burst'}</div>
-              <button onClick={start} className="btn-teal px-7 py-2.5">Start Popping</button>
-            </div>
+      {bubbles.map((b) => (
+        <button
+          key={b.id}
+          onClick={() => pop(b)}
+          style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.size, height: b.size }}
+          className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br ${b.gold ? 'from-yellow-200 to-amber-400 ring-2 ring-white' : b.hue} shadow-lg border-2 border-white/70 active:scale-75 transition flex items-center justify-center text-white font-bold text-xs`}
+        >
+          {b.gold ? '★' : ''}
+        </button>
+      ))}
+      {!running && (
+        <div className="absolute inset-0 bg-slate-900/35 flex items-center justify-center p-4 z-20">
+          <div className="bg-white rounded-3xl p-6 shadow-xl border-4 border-teal-300 space-y-3 text-center">
+            <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">{timeLeft === 0 ? `Score: ${score}!` : 'Bubble Pop Burst'}</div>
+            <button onClick={start} className="btn-teal px-8 py-3">Start Popping</button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

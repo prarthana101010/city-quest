@@ -176,13 +176,13 @@ export function FlappyGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
+    <div className="relative w-full h-full">
       <canvas
         ref={ref}
         width={620}
         height={420}
         onPointerDown={flap}
-        className="w-full max-w-[620px] rounded-3xl border-4 border-white shadow-xl cursor-pointer touch-none"
+        className="w-full h-full block cursor-pointer touch-none"
       />
       <ArcadeOverlay
         status={status}
@@ -310,7 +310,7 @@ export function BrickBreakerGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
+    <div className="relative w-full h-full bg-slate-900">
       <canvas
         ref={ref}
         width={620}
@@ -321,7 +321,7 @@ export function BrickBreakerGame({ onScore, playFx }) {
           const x = ((e.clientX - rect.left) / rect.width) * 620;
           stRef.current.px = Math.max(0, Math.min(516, x - 52));
         }}
-        className="w-full max-w-[620px] rounded-3xl border-4 border-white shadow-xl touch-none"
+        className="w-full h-full block touch-none"
       />
       <ArcadeOverlay
         status={status}
@@ -432,13 +432,13 @@ export function SnakeGame({ onScore, playFx }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="font-display font-bold text-lg text-teal-700">Score: {score}</div>
-      <div className="relative">
-        <canvas ref={ref} width={COLS * CELL} height={ROWS * CELL} className="w-full max-w-[528px] rounded-3xl border-4 border-white shadow-xl" />
-        <ArcadeOverlay status={status} score={score} title="Snake Fiesta" note="Use Arrow Keys / WASD to eat apples & golden stars!" onStart={reset} />
+    <div className="relative w-full h-full bg-emerald-100">
+      <canvas ref={ref} width={COLS * CELL} height={ROWS * CELL} className="w-full h-full block touch-none" />
+      <div className="pointer-events-none absolute top-3 left-3 bg-slate-900/60 backdrop-blur-sm text-white font-display font-bold text-base px-3.5 py-1 rounded-full z-10">
+        Score: {score}
       </div>
-      <div className="grid grid-cols-3 gap-1.5 sm:hidden">
+      <ArcadeOverlay status={status} score={score} title="Snake Fiesta" note="Use Arrow Keys / WASD to eat apples & golden stars!" onStart={reset} />
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 grid grid-cols-3 gap-1.5 sm:hidden z-10">
         <div /><button onClick={() => setTouchDir(0, -1)} className="btn-teal py-2 px-4">▲</button><div />
         <button onClick={() => setTouchDir(-1, 0)} className="btn-teal py-2 px-4">◀</button>
         <button onClick={() => setTouchDir(0, 1)} className="btn-teal py-2 px-4">▼</button>
@@ -553,8 +553,8 @@ export function DinoDashGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
-      <canvas ref={ref} width={640} height={320} onPointerDown={jump} className="w-full max-w-[640px] rounded-3xl border-4 border-white shadow-xl cursor-pointer touch-none" />
+    <div className="relative w-full h-full">
+      <canvas ref={ref} width={640} height={320} onPointerDown={jump} className="w-full h-full block cursor-pointer touch-none" />
       <ArcadeOverlay status={status} score={score} title="Dino City Dash" note="Press SPACE / ↑ / Tap to jump cones & drones!" onStart={reset} />
     </div>
   );
@@ -671,7 +671,7 @@ export function SpaceBlasterGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
+    <div className="relative w-full h-full bg-indigo-950">
       <canvas
         ref={ref}
         width={580}
@@ -684,7 +684,7 @@ export function SpaceBlasterGame({ onScore, playFx }) {
         onPointerDown={() => {
           if (stRef.current?.alive) stRef.current.bullets.push({ x: stRef.current.px, y: 344 });
         }}
-        className="w-full max-w-[580px] rounded-3xl border-4 border-white shadow-xl touch-none"
+        className="w-full h-full block touch-none"
       />
       <ArcadeOverlay status={status} score={score} title="Space Blaster" note="← → to steer, SPACE or Tap to blast aliens!" onStart={reset} />
     </div>

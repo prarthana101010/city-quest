@@ -164,34 +164,34 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
     }
   };
 
-  // Active Game Fullscreen Stage View
+  // Active Game Fullscreen Stage View — fills 100% of the screen
   if (activeGame) {
     return (
-      <div className="fixed inset-0 z-[900] w-screen h-[100dvh] overflow-y-auto flex flex-col bg-gradient-to-br from-sky-50 via-white to-purple-50">
-        <div className={`sticky top-0 z-20 pt-safe bg-gradient-to-r ${activeGame.gradient} px-3 sm:px-5 py-2.5 text-white shadow-md flex items-center justify-between gap-2`}>
-          <div className="flex items-center gap-2.5 min-w-0">
+      <div className="fixed inset-0 z-[900] w-screen h-[100dvh] overflow-hidden flex flex-col bg-slate-950">
+        <div className={`flex-shrink-0 z-20 pt-safe bg-gradient-to-r ${activeGame.gradient} px-3 sm:px-5 py-2 text-white shadow-md flex items-center justify-between gap-2`}>
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={closeActiveGame}
-              className="btn-game bg-white/25 hover:bg-white/35 text-white border border-white/40 py-2 px-3 text-xs rounded-xl flex-shrink-0"
+              className="btn-game bg-white/25 hover:bg-white/35 text-white border border-white/40 py-1.5 px-3 text-xs rounded-xl flex-shrink-0"
             >
               <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">All Games</span>
             </button>
             <div className="min-w-0">
-              <h2 className="font-display text-base sm:text-xl font-bold leading-none drop-shadow truncate">
+              <h2 className="font-display text-sm sm:text-lg font-bold leading-none drop-shadow truncate">
                 {activeGame.emoji} {activeGame.title}
               </h2>
-              <p className="text-[11px] font-bold text-white/90 mt-0.5 truncate">{activeGame.controls}</p>
+              <p className="text-[10px] sm:text-[11px] font-bold text-white/90 mt-0.5 truncate">{activeGame.controls}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="inline-flex items-center gap-1 bg-white/25 px-2.5 py-1.5 rounded-full text-xs font-extrabold">
+            <span className="inline-flex items-center gap-1 bg-white/25 px-2.5 py-1 rounded-full text-xs font-extrabold">
               <Trophy className="w-3.5 h-3.5 text-yellow-200" />
               {highScores[activeGame.id] || 0}
             </span>
             <button
               onClick={toggleFullscreen}
-              className="w-9 h-9 rounded-xl bg-white/25 hover:bg-white/35 border border-white/40 flex items-center justify-center text-white transition"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/25 hover:bg-white/35 border border-white/40 flex items-center justify-center text-white transition"
               title={isFs ? 'Exit Fullscreen' : 'Fullscreen'}
               aria-label={isFs ? 'Exit Fullscreen' : 'Enter Fullscreen'}
             >
@@ -200,28 +200,8 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
           </div>
         </div>
 
-        <div className="flex-1 flex flex-col justify-center p-3 sm:p-6 max-w-5xl w-full mx-auto">
-          <div className="game-card p-3 sm:p-6 bg-white/95 shadow-card-hover">
-            {renderGame(activeGame.id)}
-          </div>
-        </div>
-
-        {/* Mini Friv Strip tucked cleanly at bottom */}
-        <div className="px-3 sm:px-5 pb-3 pb-safe max-w-5xl w-full mx-auto">
-          <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
-            {ARCADE_GAMES.filter((g) => g.id !== activeGame.id).slice(0, 10).map((g) => (
-              <button
-                key={g.id}
-                onClick={() => launchGame(g)}
-                className={`flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${g.gradient} border-2 border-white shadow flex flex-col items-center justify-center hover:scale-105 transition`}
-              >
-                <span className="text-xl">{g.emoji}</span>
-                <span className="text-[8px] font-extrabold text-white drop-shadow px-0.5 truncate w-full text-center">
-                  {g.title.split(' ')[0]}
-                </span>
-              </button>
-            ))}
-          </div>
+        <div className="flex-1 min-h-0 w-full h-full flex items-center justify-center overflow-hidden pb-safe">
+          {renderGame(activeGame.id)}
         </div>
       </div>
     );

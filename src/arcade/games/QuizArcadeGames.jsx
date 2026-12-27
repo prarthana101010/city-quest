@@ -52,19 +52,22 @@ function QuizRunner({ title, badgeColor, items, onScore, playFx }) {
 
   if (done) {
     return (
-      <div className="max-w-md mx-auto text-center bg-gradient-to-br from-purple-50 to-amber-50 border-4 border-yellow-300 rounded-3xl p-6 space-y-3">
-        <Trophy className="w-12 h-12 mx-auto text-amber-500" />
-        <h3 className="font-display text-2xl font-bold text-slate-900">{title} Complete!</h3>
-        <div className="font-display text-4xl font-bold text-purple-600">{score} pts</div>
-        <button onClick={restart} className="btn-orange w-full py-3">
-          <RotateCcw className="w-4 h-4" /> Play Again
-        </button>
+      <div className="w-full h-full bg-gradient-to-br from-purple-50 via-white to-amber-50 p-6 flex items-center justify-center overflow-y-auto">
+        <div className="max-w-md w-full text-center bg-gradient-to-br from-purple-50 to-amber-50 border-4 border-yellow-300 rounded-3xl p-6 space-y-3 shadow-xl">
+          <Trophy className="w-12 h-12 mx-auto text-amber-500" />
+          <h3 className="font-display text-2xl font-bold text-slate-900">{title} Complete!</h3>
+          <div className="font-display text-4xl font-bold text-purple-600">{score} pts</div>
+          <button onClick={restart} className="btn-orange w-full py-3">
+            <RotateCcw className="w-4 h-4" /> Play Again
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-xl mx-auto space-y-4">
+    <div className="w-full h-full bg-gradient-to-br from-sky-50 via-white to-purple-50 p-4 sm:p-6 flex items-center justify-center overflow-y-auto">
+      <div className="max-w-2xl w-full space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`text-xs font-extrabold px-3 py-1 rounded-full ${badgeColor}`}>
           Question {idx + 1} / {items.length}
@@ -167,6 +170,7 @@ function QuizRunner({ title, badgeColor, items, onScore, playFx }) {
           </span>
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -219,17 +223,20 @@ export function RiddleMasterGame({ onScore, playFx }) {
 
   if (done) {
     return (
-      <div className="max-w-md mx-auto text-center bg-amber-50 border-4 border-yellow-300 rounded-3xl p-6 space-y-3">
-        <Trophy className="w-12 h-12 mx-auto text-amber-500" />
-        <h3 className="font-display text-2xl font-bold">Riddle Master!</h3>
-        <div className="font-display text-4xl font-bold text-orange-600">{score} pts</div>
-        <button onClick={() => { setIdx(0); setScore(0); setInput(''); setFeedback(null); setDone(false); }} className="btn-orange w-full py-3">Play Again</button>
+      <div className="w-full h-full bg-gradient-to-br from-amber-50 via-white to-orange-50 p-6 flex items-center justify-center overflow-y-auto">
+        <div className="max-w-md w-full text-center bg-amber-50 border-4 border-yellow-300 rounded-3xl p-6 space-y-3 shadow-xl">
+          <Trophy className="w-12 h-12 mx-auto text-amber-500" />
+          <h3 className="font-display text-2xl font-bold">Riddle Master!</h3>
+          <div className="font-display text-4xl font-bold text-orange-600">{score} pts</div>
+          <button onClick={() => { setIdx(0); setScore(0); setInput(''); setFeedback(null); setDone(false); }} className="btn-orange w-full py-3">Play Again</button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-lg mx-auto space-y-4">
+    <div className="w-full h-full bg-gradient-to-br from-amber-50 via-white to-orange-50 p-4 sm:p-6 flex items-center justify-center overflow-y-auto">
+      <div className="max-w-xl w-full space-y-4">
       <div className="flex justify-between items-center text-xs font-extrabold">
         <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full">📜 Riddle {idx + 1}/{riddles.length}</span>
         <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full">⭐ {score} pts</span>
@@ -267,6 +274,7 @@ export function RiddleMasterGame({ onScore, playFx }) {
           {feedback.msg}
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -348,17 +356,20 @@ export function QrCipherGame({ onScore, playFx }) {
 
   if (done) {
     return (
-      <div className="max-w-md mx-auto text-center bg-indigo-50 border-4 border-indigo-300 rounded-3xl p-6 space-y-3">
-        <Trophy className="w-12 h-12 mx-auto text-indigo-600" />
-        <h3 className="font-display text-2xl font-bold">All QR Ciphers Decoded!</h3>
-        <div className="font-display text-4xl font-bold text-indigo-600">{score} pts</div>
-        <button onClick={() => { setIdx(0); setScore(0); setDecoded(''); setDone(false); }} className="btn-purple w-full py-3">Scan Again</button>
+      <div className="w-full h-full bg-gradient-to-br from-indigo-50 via-white to-purple-50 p-6 flex items-center justify-center overflow-y-auto">
+        <div className="max-w-md w-full text-center bg-indigo-50 border-4 border-indigo-300 rounded-3xl p-6 space-y-3 shadow-xl">
+          <Trophy className="w-12 h-12 mx-auto text-indigo-600" />
+          <h3 className="font-display text-2xl font-bold">All QR Ciphers Decoded!</h3>
+          <div className="font-display text-4xl font-bold text-indigo-600">{score} pts</div>
+          <button onClick={() => { setIdx(0); setScore(0); setDecoded(''); setDone(false); }} className="btn-purple w-full py-3">Scan Again</button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-sm mx-auto text-center space-y-4">
+    <div className="w-full h-full bg-gradient-to-br from-indigo-50 via-white to-purple-50 p-4 sm:p-6 flex items-center justify-center overflow-y-auto">
+      <div className="max-w-md w-full text-center space-y-4">
       <div className="flex justify-between text-xs font-extrabold">
         <span className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">QR {idx + 1}/{challenges.length}</span>
         <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full">⭐ {score} pts</span>
@@ -386,6 +397,7 @@ export function QrCipherGame({ onScore, playFx }) {
           <QrCode className="w-5 h-5" /> {scanning ? 'Scanning...' : 'Scan QR Medallion'}
         </button>
       )}
+      </div>
     </div>
   );
 }

@@ -126,8 +126,8 @@ export function FroggerGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
-      <canvas ref={ref} width={560} height={400} className="w-full max-w-[560px] rounded-3xl border-4 border-white shadow-xl" />
+    <div className="relative w-full h-full">
+      <canvas ref={ref} width={560} height={400} className="w-full h-full block touch-none" />
       <Overlay status={status} score={score} title="City Frogger" note="Hop with WASD / Arrows across cars & logs to reach the gold!" onStart={reset} />
     </div>
   );
@@ -199,7 +199,7 @@ export function MeteorDodgerGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
+    <div className="relative w-full h-full bg-purple-950">
       <canvas
         ref={ref}
         width={560}
@@ -209,7 +209,7 @@ export function MeteorDodgerGame({ onScore, playFx }) {
           const r = ref.current.getBoundingClientRect();
           stRef.current.px = Math.max(24, Math.min(536, ((e.clientX - r.left) / r.width) * 560));
         }}
-        className="w-full max-w-[560px] rounded-3xl border-4 border-white shadow-xl touch-none"
+        className="w-full h-full block touch-none"
       />
       <Overlay status={status} score={score} title="Meteor Dodger" note="Steer with ← → or Mouse! Grab ⭐ stars, dodge ☄️ meteors." onStart={reset} />
     </div>
@@ -271,25 +271,25 @@ export function WhackBotGame({ onScore, playFx }) {
   });
 
   return (
-    <div className="relative bg-gradient-to-br from-amber-100 to-orange-100 rounded-3xl p-5 max-w-md mx-auto border-4 border-white shadow-xl">
-      <div className="flex justify-between font-display font-bold text-lg text-slate-900 mb-4">
+    <div className="relative w-full h-full bg-gradient-to-br from-amber-100 to-orange-100 p-4 sm:p-6 flex flex-col justify-between">
+      <div className="flex justify-between font-display font-bold text-xl sm:text-2xl text-slate-900 mb-3">
         <span>Score: {score}</span>
         <span>⏱ {timeLeft}s</span>
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="flex-1 grid grid-cols-3 grid-rows-3 gap-3 sm:gap-4 min-h-0">
         {Array.from({ length: 9 }).map((_, i) => (
           <button
             key={i}
             onClick={() => bonk(i)}
-            className={`h-24 rounded-3xl border-4 flex flex-col items-center justify-center text-4xl transition active:scale-90 ${
+            className={`w-full h-full rounded-3xl border-4 flex flex-col items-center justify-center text-5xl sm:text-6xl transition active:scale-90 ${
               active === i
                 ? isGold
-                  ? 'bg-yellow-300 border-amber-500 scale-105 shadow-lg'
-                  : 'bg-rose-400 border-rose-600 scale-105 shadow-lg'
+                  ? 'bg-yellow-300 border-amber-500 scale-[1.03] shadow-lg'
+                  : 'bg-rose-400 border-rose-600 scale-[1.03] shadow-lg'
                 : 'bg-amber-900/20 border-amber-800/20'
             }`}
           >
-            {active === i ? (isGold ? '👑' : '🤖') : <span className="text-xs font-extrabold text-amber-800/40">{i + 1}</span>}
+            {active === i ? (isGold ? '👑' : '🤖') : <span className="text-sm font-extrabold text-amber-800/40">{i + 1}</span>}
           </button>
         ))}
       </div>
@@ -373,7 +373,7 @@ export function CoinCatcherGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
+    <div className="relative w-full h-full">
       <canvas
         ref={ref}
         width={560}
@@ -383,7 +383,7 @@ export function CoinCatcherGame({ onScore, playFx }) {
           const r = ref.current.getBoundingClientRect();
           stRef.current.px = Math.max(36, Math.min(524, ((e.clientX - r.left) / r.width) * 560));
         }}
-        className="w-full max-w-[560px] rounded-3xl border-4 border-white shadow-xl touch-none"
+        className="w-full h-full block touch-none"
       />
       <Overlay status={status} score={score} title="Coin Catcher" note="Catch 🪙 coins & 💎 gems, dodge 💣 bombs!" onStart={reset} />
     </div>
@@ -462,7 +462,7 @@ export function PongGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
+    <div className="relative w-full h-full bg-slate-900">
       <canvas
         ref={ref}
         width={560}
@@ -472,7 +472,7 @@ export function PongGame({ onScore, playFx }) {
           const r = ref.current.getBoundingClientRect();
           stRef.current.py = Math.max(0, Math.min(300, ((e.clientY - r.top) / r.height) * 380 - 40));
         }}
-        className="w-full max-w-[560px] rounded-3xl border-4 border-white shadow-xl touch-none"
+        className="w-full h-full block touch-none"
       />
       <Overlay status={status} score={score} title="Turbo Pong" note="First to 5 wins! Move with ↑ ↓ / W S or Mouse." onStart={reset} />
     </div>
@@ -565,7 +565,7 @@ export function FruitSlicerGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
+    <div className="relative w-full h-full bg-orange-50">
       <canvas
         ref={ref}
         width={560}
@@ -580,7 +580,7 @@ export function FruitSlicerGame({ onScore, playFx }) {
           const r = ref.current.getBoundingClientRect();
           sliceAt(((e.clientX - r.left) / r.width) * 560, ((e.clientY - r.top) / r.height) * 390);
         }}
-        className="w-full max-w-[560px] rounded-3xl border-4 border-white shadow-xl cursor-crosshair touch-none"
+        className="w-full h-full block cursor-crosshair touch-none"
       />
       <Overlay status={status} score={score} title="Fruit Slicer" note="Swipe/move over flying fruit! Never touch 💣 bombs!" onStart={reset} />
     </div>
@@ -622,32 +622,34 @@ export function PenaltyKickGame({ onScore, playFx }) {
   const reset = () => { setShots(5); setScore(0); setMsg('Pick a corner to shoot!'); setLocked(false); };
 
   return (
-    <div className="bg-gradient-to-b from-sky-400 via-emerald-400 to-green-600 rounded-3xl p-5 max-w-lg mx-auto border-4 border-white shadow-xl text-center space-y-4">
-      <div className="flex justify-between font-display font-bold text-white text-lg">
+    <div className="w-full h-full bg-gradient-to-b from-sky-400 via-emerald-400 to-green-600 p-4 sm:p-6 text-center flex flex-col justify-between gap-4">
+      <div className="flex justify-between font-display font-bold text-white text-xl sm:text-2xl">
         <span>⚽ Goals: {score}</span>
         <span>Shots Left: {shots}</span>
       </div>
-      <div className="bg-white/25 backdrop-blur-sm border-4 border-white rounded-2xl p-3 grid grid-cols-3 gap-2">
+      <div className="flex-1 min-h-0 bg-white/25 backdrop-blur-sm border-4 border-white rounded-3xl p-3 sm:p-5 grid grid-cols-3 grid-rows-2 gap-3">
         {zones.map((z, i) => (
           <button
             key={z}
             onClick={() => shoot(i)}
             disabled={locked || shots === 0}
-            className={`h-24 rounded-xl border-2 font-display font-bold text-xs flex flex-col items-center justify-center transition ${
+            className={`w-full h-full rounded-2xl border-2 font-display font-bold text-sm sm:text-base flex flex-col items-center justify-center transition ${
               locked && goalieZone === i
-                ? 'bg-rose-500 border-white text-white scale-105'
+                ? 'bg-rose-500 border-white text-white scale-[1.03]'
                 : 'bg-white/20 hover:bg-yellow-300/80 hover:text-slate-900 border-white/60 text-white'
             }`}
           >
-            <span className="text-3xl mb-1">{locked && goalieZone === i ? '🧤' : '🎯'}</span>
+            <span className="text-4xl sm:text-5xl mb-1">{locked && goalieZone === i ? '🧤' : '🎯'}</span>
             {z}
           </button>
         ))}
       </div>
-      <div className="font-display font-bold text-yellow-200 text-lg">{msg}</div>
-      {shots === 0 && (
-        <button onClick={reset} className="btn-yellow px-8 py-3">Play Again (5 Shots)</button>
-      )}
+      <div className="flex flex-col items-center gap-2">
+        <div className="font-display font-bold text-yellow-200 text-lg sm:text-xl">{msg}</div>
+        {shots === 0 && (
+          <button onClick={reset} className="btn-yellow px-8 py-3">Play Again (5 Shots)</button>
+        )}
+      </div>
     </div>
   );
 }
@@ -734,8 +736,8 @@ export function StackTowerGame({ onScore, playFx }) {
   }, []);
 
   return (
-    <div className="relative flex justify-center">
-      <canvas ref={ref} width={500} height={400} onPointerDown={drop} className="w-full max-w-[500px] rounded-3xl border-4 border-white shadow-xl cursor-pointer touch-none" />
+    <div className="relative w-full h-full bg-indigo-950">
+      <canvas ref={ref} width={500} height={400} onPointerDown={drop} className="w-full h-full block cursor-pointer touch-none" />
       <Overlay status={status} score={score * 25} title="Stack Tower" note="Tap or press SPACE to drop each block accurately!" onStart={reset} />
     </div>
   );
