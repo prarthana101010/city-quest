@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
-import { LocateFixed, MapPin, ShieldCheck, Sparkles, Compass, CheckCircle2, Navigation } from 'lucide-react';
+import { LocateFixed, MapPin, ShieldCheck, Sparkles, Compass, CheckCircle2, Navigation, Plus, Minus, Crosshair, Maximize2, Minimize2 } from 'lucide-react';
 import { RARITY_CONFIG } from '../../data/seedData.js';
+import { enterFullscreen, exitFullscreen } from '../../utils/fullscreen.js';
 
 const createPinHtml = (kind, color, label, done = false) => {
   const emoji = kind === 'treasure' ? (done ? '✅' : '🎁') : kind === 'mystery' ? '❓' : '🧭';
@@ -39,11 +40,15 @@ export default function CityMap({
   const mapInstanceRef = useRef(null);
   const layerGroupRef = useRef(null);
   const playerMarkerRef = useRef(null);
+  const prevCityIdRef = useRef(null);
+  const isMapFullscreenRef = useRef(false);
 
   const [filter, setFilter] = useState('all'); // all | treasure | mission | mystery
   const [gpsStatus, setGpsStatus] = useState('idle'); // idle | locating | active | denied
   const [demoMode, setDemoMode] = useState(true);
   const [selectedSpot, setSelectedSpot] = useState(null);
+  const [currentZoom, setCurrentZoom] = useState(null);
+  const [isMapFullscreen, setIsMapFullscreen] = useState(false);
 
   const city = cities.find((c) => c.id === selectedCityId) || cities[0];
   const collectedSet = new Set(player?.collectedTreasures || []);
@@ -53,36 +58,142 @@ export default function CityMap({
   const cityMissions = missions.filter((m) => m.cityId === city.id);
   const mysterySpots = (city.safeSpots || []).slice(0, 2);
 
-  // Initialize Leaflet map once
+  // Initialize Leaflet map once with full zoom/pinch/wheel support
   useEffect(() => {
     if (!mapElRef.current || mapInstanceRef.current) return;
     const map = L.map(mapElRef.current, {
       center: city.center,
       zoom: city.zoom,
+      minZoom: 2,
+      maxZoom: 19,
       zoomControl: false,
+      scrollWheelZoom: true,
+      touchZoom: true,
+      doubleClickZoom: true,
+      boxZoom: true,
+      dragging: true,
+      keyboard: true,
+      zoomSnap: 0.5,
+      zoomDelta: 1,
+      wheelDebounceTime: 40,
+      wheelPxPerZoomLevel: 60,
+      bounceAtZoomLimits: false,
     });
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
+      maxNativeZoom: 19,
+      keepBuffer: 4,
+      updateWhenZooming: true,
     }).addTo(map);
 
     layerGroupRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
+    prevCityIdRef.current = city.id;
+    setCurrentZoom(Math.round(map.getZoom() * 10) / 10);
+
+    const onZoomEnd = () => {
+      setCurrentZoom(Math.round(map.getZoom() * 10) / 10);
+    };
+    map.on('zoomend', onZoomEnd);
+
+    // Ensure accurate size & zoom math after animations/layout settle
+    const rafId = requestAnimationFrame(() => map.invalidateSize());
+    const t1 = setTimeout(() => map.invalidateSize(), 150);
+    const t2 = setTimeout(() => map.invalidateSize(), 450);
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined' && mapElRef.current) {
+      ro = new ResizeObserver(() => {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.invalidateSize({ animate: false });
+        }
+      });
+      ro.observe(mapElRef.current);
+    }
 
     return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      if (ro) ro.disconnect();
+      map.off('zoomend', onZoomEnd);
       map.remove();
       mapInstanceRef.current = null;
+      playerMarkerRef.current = null;
     };
   }, []);
 
-  // Fly to selected city when changed
+  // Recalculate Leaflet size when toggling fullscreen map
   useEffect(() => {
-    if (mapInstanceRef.current && city) {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    const t1 = setTimeout(() => map.invalidateSize({ animate: false }), 60);
+    const t2 = setTimeout(() => map.invalidateSize({ animate: false }), 250);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [isMapFullscreen]);
+
+  // Restore fullscreen on unmount only if leaving while map is expanded
+  useEffect(() => {
+    isMapFullscreenRef.current = isMapFullscreen;
+  }, [isMapFullscreen]);
+
+  useEffect(() => {
+    return () => {
+      if (isMapFullscreenRef.current) {
+        exitFullscreen();
+      }
+    };
+  }, []);
+
+  // Fly to selected city only when city actually changes
+  useEffect(() => {
+    if (!mapInstanceRef.current || !city) return;
+    if (prevCityIdRef.current !== city.id) {
+      prevCityIdRef.current = city.id;
       mapInstanceRef.current.flyTo(city.center, city.zoom, { duration: 0.9 });
       setSelectedSpot(null);
     }
   }, [city.id]);
+
+  const handleZoomIn = (e) => {
+    e.stopPropagation();
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    map.invalidateSize({ animate: false });
+    map.setZoom(Math.min(19, map.getZoom() + 1), { animate: true });
+  };
+
+  const handleZoomOut = (e) => {
+    e.stopPropagation();
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    map.invalidateSize({ animate: false });
+    map.setZoom(Math.max(2, map.getZoom() - 1), { animate: true });
+  };
+
+  const handleResetView = (e) => {
+    e.stopPropagation();
+    if (!mapInstanceRef.current) return;
+    mapInstanceRef.current.flyTo(city.center, city.zoom, { duration: 0.7 });
+  };
+
+  const handleToggleMapFullscreen = (e) => {
+    e.stopPropagation();
+    setIsMapFullscreen((prev) => {
+      const next = !prev;
+      if (next) {
+        enterFullscreen();
+      } else {
+        exitFullscreen();
+      }
+      return next;
+    });
+  };
 
   // Render markers cleanly
   useEffect(() => {
@@ -185,9 +296,9 @@ export default function CityMap({
   };
 
   return (
-    <div className="space-y-4 animate-slide-up">
+    <div className="space-y-4">
       {/* Header & City Selector */}
-      <div className="game-card p-4 bg-gradient-to-r from-sky-50 via-white to-teal-50 border-sky-200">
+      <div className="game-card p-4 bg-gradient-to-r from-sky-50 via-white to-teal-50 border-sky-200 animate-slide-up">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
@@ -272,12 +383,75 @@ export default function CityMap({
       )}
 
       {/* Map Container */}
-      <div className="relative game-card p-2 border-sky-200">
-        <div ref={mapElRef} className="w-full h-[420px] sm:h-[490px] rounded-2xl overflow-hidden bg-sky-100" />
+      <div
+        className={
+          isMapFullscreen
+            ? 'fixed inset-0 z-[900] w-screen h-[100dvh] bg-sky-100'
+            : 'relative game-card p-2 border-sky-200'
+        }
+      >
+        <div
+          ref={mapElRef}
+          style={{ touchAction: 'none' }}
+          className={
+            isMapFullscreen
+              ? 'w-full h-full map-fullscreen bg-sky-100'
+              : 'w-full h-[460px] sm:h-[540px] rounded-2xl overflow-hidden bg-sky-100'
+          }
+        />
+
+        {/* Custom Large Touch-Friendly Zoom & Map Controls (never hidden by drawer) */}
+        <div
+          className={`absolute right-4 ${isMapFullscreen ? 'top-4 pt-safe' : 'top-4'} z-[450] flex flex-col items-center gap-2`}
+        >
+          <button
+            type="button"
+            onClick={handleToggleMapFullscreen}
+            aria-label={isMapFullscreen ? 'Exit fullscreen map' : 'Fullscreen map'}
+            title={isMapFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
+            className="w-11 h-11 rounded-2xl bg-white/95 hover:bg-white active:scale-95 border-2 border-sky-200 shadow-lg flex items-center justify-center text-slate-800 transition"
+          >
+            {isMapFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+          </button>
+
+          <div className="flex flex-col bg-white/95 border-2 border-sky-200 rounded-2xl shadow-lg overflow-hidden">
+            <button
+              type="button"
+              onClick={handleZoomIn}
+              aria-label="Zoom in"
+              title="Zoom In"
+              className="w-11 h-11 hover:bg-sky-50 active:bg-sky-100 flex items-center justify-center text-slate-900 border-b border-sky-100 transition"
+            >
+              <Plus className="w-5 h-5 stroke-[2.75]" />
+            </button>
+            <div className="py-1 text-center text-[10px] font-extrabold text-blue-700 bg-sky-50/70 select-none">
+              Z{currentZoom ?? city.zoom}
+            </div>
+            <button
+              type="button"
+              onClick={handleZoomOut}
+              aria-label="Zoom out"
+              title="Zoom Out"
+              className="w-11 h-11 hover:bg-sky-50 active:bg-sky-100 flex items-center justify-center text-slate-900 border-t border-sky-100 transition"
+            >
+              <Minus className="w-5 h-5 stroke-[2.75]" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleResetView}
+            aria-label="Center on city"
+            title="Center on city"
+            className="w-11 h-11 rounded-2xl bg-white/95 hover:bg-white active:scale-95 border-2 border-sky-200 shadow-lg flex items-center justify-center text-blue-600 transition"
+          >
+            <Crosshair className="w-5 h-5" />
+          </button>
+        </div>
 
         {/* Selected Marker Drawer Card */}
         {selectedSpot && (
-          <div className="absolute left-4 right-4 bottom-4 sm:right-auto sm:w-80 z-[500] bg-white rounded-3xl p-4 shadow-2xl border-2 border-yellow-300 animate-bounce-pop">
+          <div className={`absolute left-4 right-4 ${isMapFullscreen ? 'bottom-5 pb-safe' : 'bottom-4'} sm:right-auto sm:w-80 z-[500] bg-white rounded-3xl p-4 shadow-2xl border-2 border-yellow-300 animate-bounce-pop`}>
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700">

@@ -16,10 +16,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { buildPlayableLevel, CITY_THEMES } from './levels.js';
 import { getAvatarById } from '../data/avatars.js';
 import ConfettiBurst from '../components/common/ConfettiBurst.jsx';
+import { enterFullscreen, exitFullscreen, isFullscreenActive } from '../utils/fullscreen.js';
 
 const RARITY_GLOW = {
   Common: '#14B8A6',
@@ -76,6 +79,7 @@ export default function CityQuestGame({
   const [cityId, setCityId] = useState(config?.cityId || 'san-francisco');
   const [difficulty, setDifficulty] = useState(config?.difficulty || 'Easy');
   const [phase, setPhase] = useState('ready'); // ready | playing | paused | victory | gameover
+  const [isFs, setIsFs] = useState(() => isFullscreenActive());
   const [hud, setHud] = useState({
     score: 0,
     coins: 0,
@@ -227,8 +231,35 @@ export default function CityQuestGame({
     if (!stateRef.current) initLevel(cityId, difficulty);
     stateRef.current.status = 'playing';
     setPhase('playing');
+    enterFullscreen();
     playFxRef.current?.('coin');
   };
+
+  const handleExit = useCallback(() => {
+    exitFullscreen();
+    onExit?.();
+  }, [onExit]);
+
+  const toggleFullscreen = useCallback(() => {
+    if (isFullscreenActive()) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  }, []);
+
+  useEffect(() => {
+    // Enter native immersive status-bar-free mode when mounting game screen
+    enterFullscreen();
+    const onFsChange = () => setIsFs(isFullscreenActive());
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+      exitFullscreen();
+    };
+  }, []);
 
   const togglePause = useCallback(() => {
     const st = stateRef.current;
@@ -327,11 +358,18 @@ export default function CityQuestGame({
       const rect = wrapRef.current.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(320, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(360, Math.floor(rect.height * dpr));
+      canvas.height = Math.max(320, Math.floor(rect.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', resize);
+    document.addEventListener('fullscreenchange', resize);
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined' && wrapRef.current) {
+      ro = new ResizeObserver(resize);
+      ro.observe(wrapRef.current);
+    }
 
     const step = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - (lastTimeRef.current || now)) / 1000));
@@ -1108,11 +1146,11 @@ export default function CityQuestGame({
 
       ctx.restore();
 
-      // Corner Radar Mini-Map (screen space)
-      const mmW = viewW < 500 ? 104 : 148;
+      // Corner Radar Mini-Map (screen space, tucked cleanly under floating HUD)
+      const mmW = viewW < 500 ? 96 : 144;
       const mmH = Math.round(mmW * (level.worldH / level.worldW));
       const mmX = viewW - mmW - 12;
-      const mmY = 12;
+      const mmY = viewW < 640 ? 98 : 66;
       const scX = mmW / level.worldW;
       const scY = mmH / level.worldH;
 
@@ -1171,6 +1209,9 @@ export default function CityQuestGame({
     return () => {
       cancelAnimationFrame(rafRef.current);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      document.removeEventListener('fullscreenchange', resize);
+      if (ro) ro.disconnect();
     };
   }, []);
 
@@ -1182,323 +1223,307 @@ export default function CityQuestGame({
   const theme = CITY_THEMES[cityId] || CITY_THEMES['san-francisco'];
 
   return (
-    <div className="space-y-3 animate-slide-up">
+    <div
+      ref={wrapRef}
+      className="fixed inset-0 z-[900] w-screen h-[100dvh] overflow-hidden bg-emerald-900 select-none touch-none"
+    >
       {phase === 'victory' && <ConfettiBurst active count={38} />}
 
-      {/* Compact Top Control Bar */}
-      <div className="game-card p-3 sm:px-4 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-sky-50 via-white to-amber-50 border-sky-200">
-        <div className="flex items-center gap-2.5">
-          {onExit && (
-            <button
-              onClick={onExit}
-              className="w-9 h-9 rounded-xl bg-white border-2 border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700"
-              title="Back"
+      {/* Edge-to-Edge Fullscreen HTML5 Canvas Arena */}
+      <canvas ref={canvasRef} className="w-full h-full block" />
+
+      {/* Compact Floating Top HUD & Controls Overlay */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 pt-safe px-2.5 sm:px-4 pt-2 flex flex-col gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          {/* Left: Back + Title + City/Difficulty */}
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-slate-900/55 backdrop-blur-md border border-white/25 rounded-2xl px-2 py-1.5 text-white shadow-lg">
+            {onExit && (
+              <button
+                onClick={handleExit}
+                className="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/35 flex items-center justify-center text-white transition"
+                title="Exit Game"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <select
+              value={cityId}
+              onChange={(e) => restartGame(e.target.value, difficulty, true)}
+              className="text-xs font-extrabold bg-white/15 hover:bg-white/25 border border-white/25 rounded-lg px-1.5 py-1 text-white focus:outline-none [&>option]:text-slate-900"
             >
-              <ArrowLeft className="w-4 h-4" />
+              {Object.values(CITY_THEMES).map((ct) => (
+                <option key={ct.id} value={ct.id}>
+                  {ct.ambientEmoji} {ct.cityLabel}
+                </option>
+              ))}
+            </select>
+            <select
+              value={difficulty}
+              onChange={(e) => restartGame(cityId, e.target.value, true)}
+              className="text-xs font-extrabold bg-white/15 hover:bg-white/25 border border-white/25 rounded-lg px-1.5 py-1 text-yellow-200 focus:outline-none [&>option]:text-slate-900"
+            >
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+
+          {/* Right: Action Buttons */}
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-slate-900/55 backdrop-blur-md border border-white/25 rounded-2xl px-2 py-1.5 shadow-lg">
+            <button
+              onClick={toggleFullscreen}
+              className="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition"
+              title={isFs ? 'Exit Fullscreen' : 'Fullscreen'}
+              aria-label={isFs ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+            >
+              {isFs ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
-          )}
-          <div>
-            <h1 className="font-display font-bold text-base sm:text-lg text-slate-900 leading-none">
-              {config?.title || `${theme.name} Run`}
-            </h1>
-            <p className="text-[11px] font-extrabold text-purple-600 mt-0.5">
-              {theme.cityLabel} • {difficulty} • Keys: WASD / Arrows + Space Dash
-            </p>
+            <button
+              onClick={togglePause}
+              disabled={phase !== 'playing' && phase !== 'paused'}
+              className="w-8 h-8 rounded-xl bg-blue-500/80 hover:bg-blue-500 text-white flex items-center justify-center disabled:opacity-40 transition"
+              title="Pause (P)"
+            >
+              {phase === 'paused' ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+            </button>
+            <button
+              onClick={onToggleSound}
+              className="w-8 h-8 rounded-xl bg-amber-400/90 hover:bg-amber-400 text-slate-900 flex items-center justify-center transition"
+              title="Sound (M)"
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 
-        {/* Quick City & Difficulty Switcher */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <select
-            value={cityId}
-            onChange={(e) => restartGame(e.target.value, difficulty, true)}
-            className="text-xs font-extrabold bg-white border-2 border-sky-200 rounded-xl px-2.5 py-1.5 text-slate-700"
-          >
-            {Object.values(CITY_THEMES).map((ct) => (
-              <option key={ct.id} value={ct.id}>
-                {ct.ambientEmoji} {ct.cityLabel}
-              </option>
+        {/* Compact Live Stats Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="bg-slate-900/55 backdrop-blur-md border border-white/20 rounded-full px-2.5 py-1 flex items-center gap-0.5 shadow">
+            {[0, 1, 2].map((i) => (
+              <Heart
+                key={i}
+                className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${i < hud.lives ? 'fill-rose-500 text-rose-400' : 'text-white/30'}`}
+              />
             ))}
-          </select>
-
-          <select
-            value={difficulty}
-            onChange={(e) => restartGame(cityId, e.target.value, true)}
-            className="text-xs font-extrabold bg-white border-2 border-purple-200 rounded-xl px-2.5 py-1.5 text-purple-700"
-          >
-            <option value="Easy">Easy</option>
-            <option value="Medium">Medium</option>
-            <option value="Hard">Hard</option>
-          </select>
-
-          <button
-            onClick={togglePause}
-            disabled={phase !== 'playing' && phase !== 'paused'}
-            className="w-9 h-9 rounded-xl bg-blue-50 border-2 border-blue-200 text-blue-600 flex items-center justify-center disabled:opacity-40"
-            title="Pause (P)"
-          >
-            {phase === 'paused' ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={onToggleSound}
-            className="w-9 h-9 rounded-xl bg-amber-50 border-2 border-amber-200 text-amber-600 flex items-center justify-center"
-            title="Sound (M)"
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Live Game HUD Bar */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-        <div className="bg-white rounded-2xl border-2 border-rose-200 px-3 py-1.5 flex items-center justify-center gap-1 shadow-sm">
-          {[0, 1, 2].map((i) => (
-            <Heart
-              key={i}
-              className={`w-4 h-4 sm:w-5 sm:h-5 ${i < hud.lives ? 'fill-rose-500 text-rose-500' : 'text-slate-200'}`}
-            />
-          ))}
-        </div>
-        <div className="bg-amber-50 rounded-2xl border-2 border-amber-300 px-3 py-1.5 text-center shadow-sm">
-          <div className="font-display font-bold text-sm text-amber-900">
+          </div>
+          <div className="bg-slate-900/55 backdrop-blur-md border border-amber-300/40 rounded-full px-2.5 py-1 font-display font-bold text-xs text-amber-200 shadow">
             🎁 {hud.chestsOpened}/{hud.chestsTotal}
           </div>
-        </div>
-        <div className="bg-yellow-50 rounded-2xl border-2 border-yellow-300 px-3 py-1.5 text-center shadow-sm flex items-center justify-center gap-1">
-          <KeyRound className="w-4 h-4 text-amber-600" />
-          <span className="font-display font-bold text-sm text-amber-900">{hud.keys}</span>
-        </div>
-        <div className="bg-sky-50 rounded-2xl border-2 border-sky-200 px-3 py-1.5 text-center shadow-sm">
-          <div className="font-display font-bold text-sm text-blue-700">⏱ {hud.timeLeft}s</div>
-        </div>
-        <div className="bg-purple-50 rounded-2xl border-2 border-purple-200 px-3 py-1.5 text-center shadow-sm">
-          <div className="font-display font-bold text-sm text-purple-700">
-            ⭐ {hud.score} {hud.combo > 1 && <span className="text-orange-500">x{hud.combo}</span>}
+          <div className="bg-slate-900/55 backdrop-blur-md border border-yellow-300/40 rounded-full px-2.5 py-1 font-display font-bold text-xs text-yellow-200 flex items-center gap-1 shadow">
+            <KeyRound className="w-3.5 h-3.5" /> {hud.keys}
           </div>
-        </div>
-        <div className="bg-teal-50 rounded-2xl border-2 border-teal-200 px-3 py-1.5 text-center shadow-sm flex items-center justify-center gap-1">
-          <Zap className="w-4 h-4 text-teal-600" />
-          <span className="font-display font-bold text-xs text-teal-800">
-            {hud.dashPct >= 100 ? 'READY' : `${hud.dashPct}%`}
-          </span>
-        </div>
-      </div>
-
-      {/* Active Power-Up Badges */}
-      {(hud.magnetSec > 0 || hud.bootsSec > 0 || hud.shield) && (
-        <div className="flex flex-wrap gap-2">
+          <div className="bg-slate-900/55 backdrop-blur-md border border-sky-300/40 rounded-full px-2.5 py-1 font-display font-bold text-xs text-sky-200 shadow">
+            ⏱ {hud.timeLeft}s
+          </div>
+          <div className="bg-slate-900/55 backdrop-blur-md border border-purple-300/40 rounded-full px-2.5 py-1 font-display font-bold text-xs text-purple-200 shadow">
+            ⭐ {hud.score} {hud.combo > 1 && <span className="text-yellow-300">x{hud.combo}</span>}
+          </div>
+          <div className="bg-slate-900/55 backdrop-blur-md border border-teal-300/40 rounded-full px-2.5 py-1 font-display font-bold text-[11px] text-teal-200 flex items-center gap-1 shadow">
+            <Zap className="w-3 h-3" /> {hud.dashPct >= 100 ? 'READY' : `${hud.dashPct}%`}
+          </div>
           {hud.magnetSec > 0 && (
-            <span className="bg-pink-500 text-white text-xs font-extrabold px-3 py-1 rounded-full animate-pulse">
-              🧲 Magnet {hud.magnetSec}s
+            <span className="bg-pink-500 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full animate-pulse shadow">
+              🧲 {hud.magnetSec}s
             </span>
           )}
           {hud.bootsSec > 0 && (
-            <span className="bg-amber-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full animate-pulse">
-              ⚡ Turbo Boots {hud.bootsSec}s
+            <span className="bg-amber-400 text-slate-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full animate-pulse shadow">
+              ⚡ {hud.bootsSec}s
             </span>
           )}
           {hud.shield && (
-            <span className="bg-sky-500 text-white text-xs font-extrabold px-3 py-1 rounded-full">
-              🛡️ Bubble Shield Active
+            <span className="bg-sky-500 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">
+              🛡️ Shield
             </span>
           )}
         </div>
-      )}
+      </div>
 
-      {/* Playable HTML5 Canvas Arena */}
-      <div
-        ref={wrapRef}
-        className="relative w-full h-[460px] sm:h-[540px] rounded-[2rem] overflow-hidden border-4 border-white shadow-card-hover bg-emerald-200 select-none touch-none"
-      >
-        <canvas ref={canvasRef} className="w-full h-full block" />
-
-        {/* On-Screen Mobile Touch Controls */}
-        {phase === 'playing' && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between sm:opacity-75">
-            {/* D-Pad */}
-            <div className="pointer-events-auto grid grid-cols-3 gap-1.5 bg-slate-900/25 backdrop-blur-sm p-2 rounded-3xl">
-              <div />
-              <button
-                onPointerDown={() => setPadDir(0, -1)}
-                onPointerUp={() => setPadDir(0, 0)}
-                onPointerLeave={() => setPadDir(0, 0)}
-                className="w-11 h-11 rounded-2xl bg-white/85 active:bg-yellow-300 flex items-center justify-center shadow"
-              >
-                <ChevronUp className="w-6 h-6 text-slate-800" />
-              </button>
-              <div />
-              <button
-                onPointerDown={() => setPadDir(-1, 0)}
-                onPointerUp={() => setPadDir(0, 0)}
-                onPointerLeave={() => setPadDir(0, 0)}
-                className="w-11 h-11 rounded-2xl bg-white/85 active:bg-yellow-300 flex items-center justify-center shadow"
-              >
-                <ChevronLeft className="w-6 h-6 text-slate-800" />
-              </button>
-              <button
-                onPointerDown={() => setPadDir(0, 1)}
-                onPointerUp={() => setPadDir(0, 0)}
-                onPointerLeave={() => setPadDir(0, 0)}
-                className="w-11 h-11 rounded-2xl bg-white/85 active:bg-yellow-300 flex items-center justify-center shadow"
-              >
-                <ChevronDown className="w-6 h-6 text-slate-800" />
-              </button>
-              <button
-                onPointerDown={() => setPadDir(1, 0)}
-                onPointerUp={() => setPadDir(0, 0)}
-                onPointerLeave={() => setPadDir(0, 0)}
-                className="w-11 h-11 rounded-2xl bg-white/85 active:bg-yellow-300 flex items-center justify-center shadow"
-              >
-                <ChevronRight className="w-6 h-6 text-slate-800" />
-              </button>
-            </div>
-
-            {/* Dash Action Button */}
+      {/* On-Screen Mobile Touch Controls */}
+      {phase === 'playing' && (
+        <div className="pointer-events-none fixed inset-x-3 bottom-3 pb-safe flex items-end justify-between sm:opacity-80 z-20">
+          {/* D-Pad */}
+          <div className="pointer-events-auto grid grid-cols-3 gap-1.5 bg-slate-900/30 backdrop-blur-sm p-2 rounded-3xl">
+            <div />
             <button
-              onPointerDown={triggerDash}
-              className={`pointer-events-auto w-20 h-20 rounded-full font-display font-bold text-sm flex flex-col items-center justify-center shadow-xl border-4 border-white transition ${
-                hud.dashPct >= 100
-                  ? 'bg-gradient-to-br from-orange-400 to-rose-500 text-white active:scale-95'
-                  : 'bg-slate-400/80 text-white'
-              }`}
+              onPointerDown={() => setPadDir(0, -1)}
+              onPointerUp={() => setPadDir(0, 0)}
+              onPointerLeave={() => setPadDir(0, 0)}
+              onPointerCancel={() => setPadDir(0, 0)}
+              className="w-12 h-12 rounded-2xl bg-white/85 active:bg-yellow-300 flex items-center justify-center shadow"
             >
-              <Zap className="w-6 h-6 fill-yellow-300 text-yellow-200" />
-              DASH
+              <ChevronUp className="w-6 h-6 text-slate-800" />
+            </button>
+            <div />
+            <button
+              onPointerDown={() => setPadDir(-1, 0)}
+              onPointerUp={() => setPadDir(0, 0)}
+              onPointerLeave={() => setPadDir(0, 0)}
+              onPointerCancel={() => setPadDir(0, 0)}
+              className="w-12 h-12 rounded-2xl bg-white/85 active:bg-yellow-300 flex items-center justify-center shadow"
+            >
+              <ChevronLeft className="w-6 h-6 text-slate-800" />
+            </button>
+            <button
+              onPointerDown={() => setPadDir(0, 1)}
+              onPointerUp={() => setPadDir(0, 0)}
+              onPointerLeave={() => setPadDir(0, 0)}
+              onPointerCancel={() => setPadDir(0, 0)}
+              className="w-12 h-12 rounded-2xl bg-white/85 active:bg-yellow-300 flex items-center justify-center shadow"
+            >
+              <ChevronDown className="w-6 h-6 text-slate-800" />
+            </button>
+            <button
+              onPointerDown={() => setPadDir(1, 0)}
+              onPointerUp={() => setPadDir(0, 0)}
+              onPointerLeave={() => setPadDir(0, 0)}
+              onPointerCancel={() => setPadDir(0, 0)}
+              className="w-12 h-12 rounded-2xl bg-white/85 active:bg-yellow-300 flex items-center justify-center shadow"
+            >
+              <ChevronRight className="w-6 h-6 text-slate-800" />
             </button>
           </div>
-        )}
 
-        {/* READY Overlay */}
-        {phase === 'ready' && (
-          <div className="absolute inset-0 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-4">
-            <div className="bg-white rounded-[2rem] p-6 max-w-sm w-full text-center shadow-2xl border-4 border-yellow-300 animate-bounce-pop">
-              <div className="inline-flex items-center gap-1.5 bg-blue-100 text-blue-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
-                <Compass className="w-4 h-4" /> LIVE ACTION TREASURE HUNT
-              </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                {config?.title || theme.name}
-              </h2>
-              <p className="text-xs font-bold text-slate-600 mt-1.5">
-                Run around {theme.cityLabel}, grab <b>🔑 Keys</b>, dodge patrol bots & scooters, collect coins, and open all <b>{hud.chestsTotal} Treasure Chests</b>!
-              </p>
+          {/* Dash Action Button */}
+          <button
+            onPointerDown={triggerDash}
+            className={`pointer-events-auto w-20 h-20 rounded-full font-display font-bold text-sm flex flex-col items-center justify-center shadow-xl border-4 border-white transition ${
+              hud.dashPct >= 100
+                ? 'bg-gradient-to-br from-orange-400 to-rose-500 text-white active:scale-95'
+                : 'bg-slate-400/80 text-white'
+            }`}
+          >
+            <Zap className="w-6 h-6 fill-yellow-300 text-yellow-200" />
+            DASH
+          </button>
+        </div>
+      )}
 
-              <div className="grid grid-cols-3 gap-2 my-4 text-[11px] font-extrabold">
-                <div className="bg-sky-50 border border-sky-200 rounded-xl p-2 text-blue-700">
-                  <div className="text-base">⌨️</div>
-                  WASD / Arrows
-                </div>
-                <div className="bg-orange-50 border border-orange-200 rounded-xl p-2 text-orange-700">
-                  <div className="text-base">⚡</div>
-                  Space = Dash
-                </div>
-                <div className="bg-purple-50 border border-purple-200 rounded-xl p-2 text-purple-700">
-                  <div className="text-base">🎁</div>
-                  {hud.chestsTotal} Chests
-                </div>
-              </div>
-
-              <button onClick={startGame} className="btn-orange w-full text-lg py-3.5">
-                <Play className="w-5 h-5 fill-white" />
-                START GAME
-              </button>
-              <p className="text-[11px] font-bold text-slate-400 mt-2">
-                Playing as {avatar.emoji} {playerName} • Press SPACE to start!
-              </p>
+      {/* READY Overlay */}
+      {phase === 'ready' && (
+        <div className="fixed inset-0 z-30 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2rem] p-6 max-w-sm w-full text-center shadow-2xl border-4 border-yellow-300 animate-bounce-pop">
+            <div className="inline-flex items-center gap-1.5 bg-blue-100 text-blue-700 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+              <Compass className="w-4 h-4" /> LIVE ACTION TREASURE HUNT
             </div>
-          </div>
-        )}
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              {config?.title || theme.name}
+            </h2>
+            <p className="text-xs font-bold text-slate-600 mt-1.5">
+              Run around {theme.cityLabel}, grab <b>🔑 Keys</b>, dodge patrol bots & scooters, collect coins, and open all <b>{hud.chestsTotal} Treasure Chests</b>!
+            </p>
 
-        {/* PAUSED Overlay */}
-        {phase === 'paused' && (
-          <div className="absolute inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-[2rem] p-6 max-w-xs w-full text-center shadow-2xl border-4 border-sky-300 space-y-3">
-              <h2 className="font-display text-2xl font-bold text-slate-900">Game Paused</h2>
-              <button onClick={togglePause} className="btn-teal w-full py-3">
-                <Play className="w-5 h-5 fill-white" /> Resume
-              </button>
-              <button onClick={() => restartGame()} className="btn-blue w-full py-3">
-                <RotateCcw className="w-4 h-4" /> Restart Stage
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* VICTORY Overlay */}
-        {phase === 'victory' && (
-          <div className="absolute inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-[2rem] p-6 max-w-sm w-full text-center shadow-2xl border-4 border-yellow-300 animate-bounce-pop space-y-3">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-300 to-orange-400 flex items-center justify-center mx-auto shadow-lg">
-                <Trophy className="w-9 h-9 text-slate-900" />
+            <div className="grid grid-cols-3 gap-2 my-4 text-[11px] font-extrabold">
+              <div className="bg-sky-50 border border-sky-200 rounded-xl p-2 text-blue-700">
+                <div className="text-base">⌨️</div>
+                WASD / Arrows
               </div>
-              <h2 className="font-display text-3xl font-bold text-slate-900">CITY CLEARED!</h2>
-              <div className="flex justify-center gap-1.5 text-3xl">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className={i < hud.stars ? '' : 'opacity-25 grayscale'}>
-                    ⭐
-                  </span>
-                ))}
+              <div className="bg-orange-50 border border-orange-200 rounded-xl p-2 text-orange-700">
+                <div className="text-base">⚡</div>
+                Space = Dash
               </div>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
-                  <div className="font-display font-bold text-lg text-purple-700">+{hud.xpEarned}</div>
-                  <div className="text-[10px] font-extrabold text-purple-500">XP</div>
-                </div>
-                <div className="bg-amber-50 border border-amber-300 rounded-2xl p-2.5">
-                  <div className="font-display font-bold text-lg text-amber-700">+{hud.coinsEarned}</div>
-                  <div className="text-[10px] font-extrabold text-amber-600">COINS</div>
-                </div>
-                <div className="bg-sky-50 border border-sky-200 rounded-2xl p-2.5">
-                  <div className="font-display font-bold text-lg text-blue-700">{hud.score}</div>
-                  <div className="text-[10px] font-extrabold text-blue-500">SCORE</div>
-                </div>
-              </div>
-              <div className="flex gap-2 pt-1">
-                <button onClick={() => restartGame(cityId, difficulty, true)} className="btn-orange flex-1 text-sm py-3">
-                  <RotateCcw className="w-4 h-4" /> Play Again
-                </button>
-                {onExit && (
-                  <button onClick={onExit} className="btn-blue flex-1 text-sm py-3">
-                    <Sparkles className="w-4 h-4" /> Continue
-                  </button>
-                )}
+              <div className="bg-purple-50 border border-purple-200 rounded-xl p-2 text-purple-700">
+                <div className="text-base">🎁</div>
+                {hud.chestsTotal} Chests
               </div>
             </div>
-          </div>
-        )}
 
-        {/* GAME OVER Overlay */}
-        {phase === 'gameover' && (
-          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-[2rem] p-6 max-w-xs w-full text-center shadow-2xl border-4 border-rose-300 animate-bounce-pop space-y-3">
-              <div className="text-5xl">😵</div>
-              <h2 className="font-display text-2xl font-bold text-slate-900">
-                {hud.timeLeft <= 0 ? 'Time Up!' : 'Out of Hearts!'}
-              </h2>
-              <p className="text-xs font-bold text-slate-500">
-                Chests opened: {hud.chestsOpened}/{hud.chestsTotal} • Score: {hud.score}
-              </p>
-              <button onClick={() => restartGame(cityId, difficulty, false)} className="btn-orange w-full py-3">
-                <RotateCcw className="w-4 h-4" /> Try Again (R)
+            <button onClick={startGame} className="btn-orange w-full text-lg py-3.5">
+              <Play className="w-5 h-5 fill-white" />
+              START GAME
+            </button>
+            <p className="text-[11px] font-bold text-slate-400 mt-2">
+              Playing as {avatar.emoji} {playerName} • P: Pause • M: Sound
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* PAUSED Overlay */}
+      {phase === 'paused' && (
+        <div className="fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2rem] p-6 max-w-xs w-full text-center shadow-2xl border-4 border-sky-300 space-y-3">
+            <h2 className="font-display text-2xl font-bold text-slate-900">Game Paused</h2>
+            <button onClick={togglePause} className="btn-teal w-full py-3">
+              <Play className="w-5 h-5 fill-white" /> Resume
+            </button>
+            <button onClick={() => restartGame()} className="btn-blue w-full py-3">
+              <RotateCcw className="w-4 h-4" /> Restart Stage
+            </button>
+            {onExit && (
+              <button onClick={handleExit} className="btn-game w-full py-2.5 text-xs bg-slate-100 text-slate-700 hover:bg-slate-200">
+                <ArrowLeft className="w-4 h-4" /> Exit to Menu
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* VICTORY Overlay */}
+      {phase === 'victory' && (
+        <div className="fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2rem] p-6 max-w-sm w-full text-center shadow-2xl border-4 border-yellow-300 animate-bounce-pop space-y-3">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-300 to-orange-400 flex items-center justify-center mx-auto shadow-lg">
+              <Trophy className="w-9 h-9 text-slate-900" />
+            </div>
+            <h2 className="font-display text-3xl font-bold text-slate-900">CITY CLEARED!</h2>
+            <div className="flex justify-center gap-1.5 text-3xl">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={i < hud.stars ? '' : 'opacity-25 grayscale'}>
+                  ⭐
+                </span>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+                <div className="font-display font-bold text-lg text-purple-700">+{hud.xpEarned}</div>
+                <div className="text-[10px] font-extrabold text-purple-500">XP</div>
+              </div>
+              <div className="bg-amber-50 border border-amber-300 rounded-2xl p-2.5">
+                <div className="font-display font-bold text-lg text-amber-700">+{hud.coinsEarned}</div>
+                <div className="text-[10px] font-extrabold text-amber-600">COINS</div>
+              </div>
+              <div className="bg-sky-50 border border-sky-200 rounded-2xl p-2.5">
+                <div className="font-display font-bold text-lg text-blue-700">{hud.score}</div>
+                <div className="text-[10px] font-extrabold text-blue-500">SCORE</div>
+              </div>
+            </div>
+            <div className="flex gap-2 pt-1">
+              <button onClick={() => restartGame(cityId, difficulty, true)} className="btn-orange flex-1 text-sm py-3">
+                <RotateCcw className="w-4 h-4" /> Play Again
               </button>
               {onExit && (
-                <button onClick={onExit} className="btn-blue w-full text-xs py-2.5">
-                  Back to Dashboard
+                <button onClick={handleExit} className="btn-blue flex-1 text-sm py-3">
+                  <Sparkles className="w-4 h-4" /> Continue
                 </button>
               )}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Quick Keyboard Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold text-slate-500">
-        <span className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">W A S D / Arrows — Move</span>
-        <span className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">SPACE / SHIFT — Dash (dodge!)</span>
-        <span className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">🔑 Key — Unlocks Locked Chests</span>
-        <span className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">P — Pause</span>
-        <span className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">M — Sound</span>
-      </div>
+      {/* GAME OVER Overlay */}
+      {phase === 'gameover' && (
+        <div className="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2rem] p-6 max-w-xs w-full text-center shadow-2xl border-4 border-rose-300 animate-bounce-pop space-y-3">
+            <div className="text-5xl">😵</div>
+            <h2 className="font-display text-2xl font-bold text-slate-900">
+              {hud.timeLeft <= 0 ? 'Time Up!' : 'Out of Hearts!'}
+            </h2>
+            <p className="text-xs font-bold text-slate-500">
+              Chests opened: {hud.chestsOpened}/{hud.chestsTotal} • Score: {hud.score}
+            </p>
+            <button onClick={() => restartGame(cityId, difficulty, false)} className="btn-orange w-full py-3">
+              <RotateCcw className="w-4 h-4" /> Try Again (R)
+            </button>
+            {onExit && (
+              <button onClick={handleExit} className="btn-blue w-full text-xs py-2.5">
+                Back to Dashboard
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

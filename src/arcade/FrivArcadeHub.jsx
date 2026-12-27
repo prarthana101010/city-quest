@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Heart, Search, Shuffle, Trophy, Gamepad2, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Heart, Search, Shuffle, Trophy, Gamepad2, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
 import { ARCADE_CATEGORIES, ARCADE_GAMES } from './catalog.js';
+import { enterFullscreen, exitFullscreen, isFullscreenActive } from '../utils/fullscreen.js';
 import {
   FlappyGame,
   BrickBreakerGame,
@@ -48,6 +49,25 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
   const [activeId, setActiveId] = useState(null);
   const [highScores, setHighScores] = useState(() => readJson(STORAGE_SCORES, {}));
   const [favs, setFavs] = useState(() => readJson(STORAGE_FAVS, ['city-quest-run', 'flappy-sky', 'dino-dash']));
+  const [isFs, setIsFs] = useState(() => isFullscreenActive());
+  const wasActiveGameRef = useRef(false);
+
+  useEffect(() => {
+    wasActiveGameRef.current = Boolean(activeGame);
+  }, [activeGame]);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFs(isFullscreenActive());
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+      if (wasActiveGameRef.current) {
+        exitFullscreen();
+      }
+    };
+  }, []);
 
   const activeGame = useMemo(() => ARCADE_GAMES.find((g) => g.id === activeId) || null, [activeId]);
 
@@ -71,11 +91,25 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
 
   const launchGame = (game) => {
     playFx?.('coin');
+    enterFullscreen();
     if (game.id === 'city-quest-run') {
       onOpenCityRun?.();
       return;
     }
     setActiveId(game.id);
+  };
+
+  const closeActiveGame = () => {
+    exitFullscreen();
+    setActiveId(null);
+  };
+
+  const toggleFullscreen = () => {
+    if (isFullscreenActive()) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
   };
 
   const handleScore = (gameId, score) => {
@@ -130,50 +164,59 @@ export default function FrivArcadeHub({ onOpenCityRun, onAwardArcadeReward, play
     }
   };
 
-  // Active Game Stage View
+  // Active Game Fullscreen Stage View
   if (activeGame) {
     return (
-      <div className="space-y-4 animate-slide-up">
-        <div className={`rounded-3xl bg-gradient-to-r ${activeGame.gradient} p-4 text-white shadow-card flex flex-wrap items-center justify-between gap-3`}>
-          <div className="flex items-center gap-3">
+      <div className="fixed inset-0 z-[900] w-screen h-[100dvh] overflow-y-auto flex flex-col bg-gradient-to-br from-sky-50 via-white to-purple-50">
+        <div className={`sticky top-0 z-20 pt-safe bg-gradient-to-r ${activeGame.gradient} px-3 sm:px-5 py-2.5 text-white shadow-md flex items-center justify-between gap-2`}>
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
-              onClick={() => setActiveId(null)}
-              className="btn-game bg-white/25 hover:bg-white/35 text-white border border-white/40 py-2 px-3.5 text-xs rounded-xl"
+              onClick={closeActiveGame}
+              className="btn-game bg-white/25 hover:bg-white/35 text-white border border-white/40 py-2 px-3 text-xs rounded-xl flex-shrink-0"
             >
-              <ArrowLeft className="w-4 h-4" /> All {ARCADE_GAMES.length} Games
+              <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">All Games</span>
             </button>
-            <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold leading-none drop-shadow">
+            <div className="min-w-0">
+              <h2 className="font-display text-base sm:text-xl font-bold leading-none drop-shadow truncate">
                 {activeGame.emoji} {activeGame.title}
               </h2>
-              <p className="text-xs font-bold text-white/90 mt-0.5">{activeGame.controls}</p>
+              <p className="text-[11px] font-bold text-white/90 mt-0.5 truncate">{activeGame.controls}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 bg-white/25 px-3 py-1.5 rounded-full text-xs font-extrabold">
-              <Trophy className="w-4 h-4 text-yellow-200" />
-              Best: {highScores[activeGame.id] || 0}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <span className="inline-flex items-center gap-1 bg-white/25 px-2.5 py-1.5 rounded-full text-xs font-extrabold">
+              <Trophy className="w-3.5 h-3.5 text-yellow-200" />
+              {highScores[activeGame.id] || 0}
             </span>
+            <button
+              onClick={toggleFullscreen}
+              className="w-9 h-9 rounded-xl bg-white/25 hover:bg-white/35 border border-white/40 flex items-center justify-center text-white transition"
+              title={isFs ? 'Exit Fullscreen' : 'Fullscreen'}
+              aria-label={isFs ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+            >
+              {isFs ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 
-        <div className="game-card p-4 sm:p-6 bg-gradient-to-br from-sky-50/70 via-white to-purple-50/70">
-          {renderGame(activeGame.id)}
+        <div className="flex-1 flex flex-col justify-center p-3 sm:p-6 max-w-5xl w-full mx-auto">
+          <div className="game-card p-3 sm:p-6 bg-white/95 shadow-card-hover">
+            {renderGame(activeGame.id)}
+          </div>
         </div>
 
-        {/* Mini Friv Strip below game to jump instantly to another game! */}
-        <div>
-          <h3 className="font-display font-bold text-sm text-slate-600 mb-2">Jump to Another Game:</h3>
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        {/* Mini Friv Strip tucked cleanly at bottom */}
+        <div className="px-3 sm:px-5 pb-3 pb-safe max-w-5xl w-full mx-auto">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
             {ARCADE_GAMES.filter((g) => g.id !== activeGame.id).slice(0, 10).map((g) => (
               <button
                 key={g.id}
                 onClick={() => launchGame(g)}
-                className={`flex-shrink-0 w-20 h-20 rounded-2xl bg-gradient-to-br ${g.gradient} border-2 border-white shadow-md flex flex-col items-center justify-center hover:scale-105 transition`}
+                className={`flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${g.gradient} border-2 border-white shadow flex flex-col items-center justify-center hover:scale-105 transition`}
               >
-                <span className="text-2xl">{g.emoji}</span>
-                <span className="text-[9px] font-extrabold text-white drop-shadow px-1 truncate w-full text-center mt-0.5">
+                <span className="text-xl">{g.emoji}</span>
+                <span className="text-[8px] font-extrabold text-white drop-shadow px-0.5 truncate w-full text-center">
                   {g.title.split(' ')[0]}
                 </span>
               </button>

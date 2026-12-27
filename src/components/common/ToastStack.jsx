@@ -19,7 +19,7 @@ export default function ToastStack({ toasts = [], onDismiss }) {
   };
 
   return (
-    <div className="fixed top-4 right-4 left-4 sm:left-auto z-[130] flex flex-col gap-2.5 sm:w-80 pointer-events-none">
+    <div className="fixed top-4 right-4 left-4 sm:left-auto z-[1200] flex flex-col gap-2.5 sm:w-80 pointer-events-none">
       {toasts.map((t) => {
         const Icon = icons[t.type] || Sparkles;
         return (

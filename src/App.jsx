@@ -559,7 +559,35 @@ export default function App() {
         />
       )}
 
-      {screen === 'game' && player && (
+      {screen === 'game' && player && activeTab === 'play' && (
+        <CityQuestGame
+          config={
+            gameConfig || {
+              cityId: selectedCityId,
+              difficulty: 'Easy',
+              title: 'Sunny Park Treasure Run',
+              xpReward: 150,
+              coinReward: 120,
+              isMystery: false,
+              seed: 101,
+            }
+          }
+          playerAvatarId={player.avatarId}
+          playerName={player.username}
+          soundEnabled={soundEnabled}
+          onToggleSound={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            saveSoundPref(next);
+          }}
+          onSelectCity={setSelectedCityId}
+          onExit={() => setActiveTab('dashboard')}
+          onComplete={handleGameComplete}
+          playFx={playFx}
+        />
+      )}
+
+      {screen === 'game' && player && activeTab !== 'play' && (
         <div className="min-h-screen bg-adventure-pattern pb-24 lg:pb-10">
           <TopBar
             player={player}
@@ -636,34 +664,6 @@ export default function App() {
                     playFx('coin');
                     setActiveTab('arcade');
                   }}
-                />
-              )}
-
-              {activeTab === 'play' && (
-                <CityQuestGame
-                  config={
-                    gameConfig || {
-                      cityId: selectedCityId,
-                      difficulty: 'Easy',
-                      title: 'Sunny Park Treasure Run',
-                      xpReward: 150,
-                      coinReward: 120,
-                      isMystery: false,
-                      seed: 101,
-                    }
-                  }
-                  playerAvatarId={player.avatarId}
-                  playerName={player.username}
-                  soundEnabled={soundEnabled}
-                  onToggleSound={() => {
-                    const next = !soundEnabled;
-                    setSoundEnabled(next);
-                    saveSoundPref(next);
-                  }}
-                  onSelectCity={setSelectedCityId}
-                  onExit={() => setActiveTab('dashboard')}
-                  onComplete={handleGameComplete}
-                  playFx={playFx}
                 />
               )}
 
