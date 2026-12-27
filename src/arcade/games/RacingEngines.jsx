@@ -447,50 +447,50 @@ export function HighwayRacerEngine({
   }, [baseSpeed, lanes, roadBg, sideBg, laneColor, accent, hero]);
 
   return (
-    <div className="space-y-2.5">
-      <div className="relative rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-slate-800 max-w-xl mx-auto">
-        <canvas ref={ref} width={560} height={420} className="w-full h-auto block" />
-        <GameOverlay
-          status={status}
-          score={score}
-          title={title}
-          extra={bestInfo}
-          note="← → / A D to Steer • Hold SPACE for NITRO BOOST!"
-          onStart={reset}
-        />
-      </div>
-      {/* Mobile Touch Steering + Nitro */}
-      <div className="flex items-center justify-between gap-2 max-w-xl mx-auto select-none touch-none">
-        <div className="flex gap-2">
+    <div className="relative w-full h-full overflow-hidden bg-slate-800 select-none touch-none">
+      <canvas ref={ref} width={560} height={420} className="w-full h-full block" />
+      <GameOverlay
+        status={status}
+        score={score}
+        title={title}
+        extra={bestInfo}
+        note="← → / A D to Steer • Hold SPACE for NITRO BOOST!"
+        onStart={reset}
+      />
+      {/* Floating Mobile Touch Steering + Nitro */}
+      {status === 'playing' && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 select-none touch-none z-10">
+          <div className="pointer-events-auto flex gap-2">
+            <button
+              onPointerDown={() => { touchSteerRef.current = -1; }}
+              onPointerUp={() => { touchSteerRef.current = 0; }}
+              onPointerLeave={() => { touchSteerRef.current = 0; }}
+              onPointerCancel={() => { touchSteerRef.current = 0; }}
+              className="btn-blue px-6 py-3.5 text-xl opacity-85 active:opacity-100"
+            >
+              ◀
+            </button>
+            <button
+              onPointerDown={() => { touchSteerRef.current = 1; }}
+              onPointerUp={() => { touchSteerRef.current = 0; }}
+              onPointerLeave={() => { touchSteerRef.current = 0; }}
+              onPointerCancel={() => { touchSteerRef.current = 0; }}
+              className="btn-blue px-6 py-3.5 text-xl opacity-85 active:opacity-100"
+            >
+              ▶
+            </button>
+          </div>
           <button
-            onPointerDown={() => { touchSteerRef.current = -1; }}
-            onPointerUp={() => { touchSteerRef.current = 0; }}
-            onPointerLeave={() => { touchSteerRef.current = 0; }}
-            onPointerCancel={() => { touchSteerRef.current = 0; }}
-            className="btn-blue px-6 py-3 text-lg"
+            onPointerDown={() => { touchNitroRef.current = true; }}
+            onPointerUp={() => { touchNitroRef.current = false; }}
+            onPointerLeave={() => { touchNitroRef.current = false; }}
+            onPointerCancel={() => { touchNitroRef.current = false; }}
+            className="pointer-events-auto btn-orange px-6 py-3.5 text-sm opacity-90 active:opacity-100"
           >
-            ◀
-          </button>
-          <button
-            onPointerDown={() => { touchSteerRef.current = 1; }}
-            onPointerUp={() => { touchSteerRef.current = 0; }}
-            onPointerLeave={() => { touchSteerRef.current = 0; }}
-            onPointerCancel={() => { touchSteerRef.current = 0; }}
-            className="btn-blue px-6 py-3 text-lg"
-          >
-            ▶
+            ⚡ NITRO
           </button>
         </div>
-        <button
-          onPointerDown={() => { touchNitroRef.current = true; }}
-          onPointerUp={() => { touchNitroRef.current = false; }}
-          onPointerLeave={() => { touchNitroRef.current = false; }}
-          onPointerCancel={() => { touchNitroRef.current = false; }}
-          className="btn-orange px-6 py-3 text-sm"
-        >
-          ⚡ NITRO
-        </button>
-      </div>
+      )}
     </div>
   );
 }
@@ -764,38 +764,38 @@ export function MotoStuntHillEngine({
   }, [skyTop, skyBot, groundColor, dirtColor, emoji, hillAmp]);
 
   return (
-    <div className="space-y-2.5">
-      <div className="relative rounded-2xl overflow-hidden border-4 border-white shadow-lg max-w-xl mx-auto">
-        <canvas ref={ref} width={560} height={400} className="w-full h-auto block" />
-        <GameOverlay
-          status={status}
-          score={score}
-          title={title}
-          extra={info}
-          note="HOLD GAS (→) to race & tilt • BRAKE (←) to flip in mid-air!"
-          onStart={reset}
-        />
-      </div>
-      <div className="flex justify-between max-w-xl mx-auto gap-3 select-none touch-none">
-        <button
-          onPointerDown={() => { touchRef.current.brake = true; }}
-          onPointerUp={() => { touchRef.current.brake = false; }}
-          onPointerLeave={() => { touchRef.current.brake = false; }}
-          onPointerCancel={() => { touchRef.current.brake = false; }}
-          className="btn-coral flex-1 py-3.5 text-sm"
-        >
-          ◀ BRAKE / BACKFLIP
-        </button>
-        <button
-          onPointerDown={() => { touchRef.current.gas = true; }}
-          onPointerUp={() => { touchRef.current.gas = false; }}
-          onPointerLeave={() => { touchRef.current.gas = false; }}
-          onPointerCancel={() => { touchRef.current.gas = false; }}
-          className="btn-teal flex-1 py-3.5 text-sm"
-        >
-          GAS / FRONTFLIP ▶
-        </button>
-      </div>
+    <div className="relative w-full h-full overflow-hidden bg-sky-900 select-none touch-none">
+      <canvas ref={ref} width={560} height={400} className="w-full h-full block" />
+      <GameOverlay
+        status={status}
+        score={score}
+        title={title}
+        extra={info}
+        note="HOLD GAS (→) to race & tilt • BRAKE (←) to flip in mid-air!"
+        onStart={reset}
+      />
+      {status === 'playing' && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-between gap-3 select-none touch-none z-10">
+          <button
+            onPointerDown={() => { touchRef.current.brake = true; }}
+            onPointerUp={() => { touchRef.current.brake = false; }}
+            onPointerLeave={() => { touchRef.current.brake = false; }}
+            onPointerCancel={() => { touchRef.current.brake = false; }}
+            className="pointer-events-auto btn-coral px-5 py-3.5 text-sm opacity-90 active:opacity-100"
+          >
+            ◀ BRAKE / FLIP
+          </button>
+          <button
+            onPointerDown={() => { touchRef.current.gas = true; }}
+            onPointerUp={() => { touchRef.current.gas = false; }}
+            onPointerLeave={() => { touchRef.current.gas = false; }}
+            onPointerCancel={() => { touchRef.current.gas = false; }}
+            className="pointer-events-auto btn-teal px-5 py-3.5 text-sm opacity-90 active:opacity-100"
+          >
+            GAS / FLIP ▶
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -923,78 +923,76 @@ export function DragRaceEngine({
   }, [phase]);
 
   return (
-    <div className="max-w-xl mx-auto space-y-4">
-      <div
-        style={{ backgroundColor: bgColor }}
-        className="relative rounded-3xl p-5 text-white border-4 border-white shadow-xl space-y-4 overflow-hidden"
-      >
-        <div className="flex items-center justify-between">
-          <div className="font-display text-lg font-bold">{title}</div>
-          <div className="flex gap-1.5">
-            {[1, 2, 3, 4].map((l) => (
-              <span
-                key={l}
-                className={`w-4 h-4 rounded-full border border-white/50 ${
-                  l === 4 && light === 4
-                    ? 'bg-emerald-400 shadow-[0_0_10px_#4ADE80]'
-                    : light >= l && l < 4
-                    ? 'bg-rose-500 shadow-[0_0_10px_#F43F5E]'
-                    : 'bg-slate-700'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Lanes */}
-        <div className="space-y-3 bg-slate-800/80 p-3 rounded-2xl border border-white/15">
-          <div className="relative h-12 rounded-xl bg-slate-700/80 border-b-2 border-dashed border-yellow-300/60 flex items-center overflow-hidden">
+    <div
+      style={{ backgroundColor: bgColor }}
+      className="relative w-full h-full p-4 sm:p-8 text-white flex flex-col justify-between gap-4 overflow-hidden select-none touch-none"
+    >
+      <div className="flex items-center justify-between">
+        <div className="font-display text-xl sm:text-3xl font-bold">{title}</div>
+        <div className="flex gap-2">
+          {[1, 2, 3, 4].map((l) => (
             <span
-              className="absolute text-3xl transition-none"
-              style={{ left: `${Math.min(88, oppX * 0.88)}%`, transform: 'scaleX(-1)' }}
-            >
-              {oppEmoji}
-            </span>
-            <span className="ml-auto mr-2 text-[10px] font-extrabold text-slate-300">RIVAL</span>
-          </div>
-          <div className="relative h-12 rounded-xl bg-slate-700/80 border-b-2 border-dashed border-emerald-300/60 flex items-center overflow-hidden">
-            <span
-              className="absolute text-3xl transition-none"
-              style={{ left: `${Math.min(88, heroX * 0.88)}%`, transform: 'scaleX(-1)' }}
-            >
-              {heroEmoji}
-            </span>
-            <span className="ml-auto mr-2 text-[10px] font-extrabold text-emerald-300">YOU</span>
-          </div>
-        </div>
-
-        {/* RPM Tachometer */}
-        <div className="space-y-1.5">
-          <div className="flex justify-between text-xs font-extrabold">
-            <span>GEAR {gear}/6</span>
-            <span className="text-yellow-300">{msg || 'Press Start!'}</span>
-          </div>
-          <div className="relative h-7 rounded-full bg-slate-900 overflow-hidden border-2 border-white/30">
-            <div className="absolute top-0 bottom-0 bg-emerald-500/50" style={{ left: '72%', width: '22%' }} />
-            <div
-              className={`h-full transition-none ${
-                rpm >= 72 && rpm <= 94 ? 'bg-emerald-400' : rpm > 94 ? 'bg-rose-500' : 'bg-amber-400'
+              key={l}
+              className={`w-5 h-5 rounded-full border border-white/50 ${
+                l === 4 && light === 4
+                  ? 'bg-emerald-400 shadow-[0_0_12px_#4ADE80]'
+                  : light >= l && l < 4
+                  ? 'bg-rose-500 shadow-[0_0_12px_#F43F5E]'
+                  : 'bg-slate-700'
               }`}
-              style={{ width: `${rpm}%` }}
             />
-          </div>
+          ))}
         </div>
-
-        {phase === 'racing' ? (
-          <button onPointerDown={shiftUp} className="btn-orange w-full py-4 text-lg">
-            SHIFT UP (SPACE) — GEAR {gear}
-          </button>
-        ) : (
-          <button onClick={startRace} className="btn-teal w-full py-4 text-lg">
-            {phase === 'over' ? `RACE AGAIN (${score} pts)` : 'LAUNCH RACE'}
-          </button>
-        )}
       </div>
+
+      {/* Lanes */}
+      <div className="flex-1 flex flex-col justify-center gap-5 bg-slate-800/80 p-4 sm:p-6 rounded-3xl border border-white/15">
+        <div className="relative h-20 sm:h-24 rounded-2xl bg-slate-700/80 border-b-2 border-dashed border-yellow-300/60 flex items-center overflow-hidden">
+          <span
+            className="absolute text-5xl sm:text-6xl transition-none"
+            style={{ left: `${Math.min(88, oppX * 0.88)}%`, transform: 'scaleX(-1)' }}
+          >
+            {oppEmoji}
+          </span>
+          <span className="ml-auto mr-3 text-xs font-extrabold text-slate-300">RIVAL</span>
+        </div>
+        <div className="relative h-20 sm:h-24 rounded-2xl bg-slate-700/80 border-b-2 border-dashed border-emerald-300/60 flex items-center overflow-hidden">
+          <span
+            className="absolute text-5xl sm:text-6xl transition-none"
+            style={{ left: `${Math.min(88, heroX * 0.88)}%`, transform: 'scaleX(-1)' }}
+          >
+            {heroEmoji}
+          </span>
+          <span className="ml-auto mr-3 text-xs font-extrabold text-emerald-300">YOU</span>
+        </div>
+      </div>
+
+      {/* RPM Tachometer */}
+      <div className="space-y-2">
+        <div className="flex justify-between text-xs sm:text-sm font-extrabold">
+          <span>GEAR {gear}/6</span>
+          <span className="text-yellow-300">{msg || 'Press Start!'}</span>
+        </div>
+        <div className="relative h-9 rounded-full bg-slate-900 overflow-hidden border-2 border-white/30">
+          <div className="absolute top-0 bottom-0 bg-emerald-500/50" style={{ left: '72%', width: '22%' }} />
+          <div
+            className={`h-full transition-none ${
+              rpm >= 72 && rpm <= 94 ? 'bg-emerald-400' : rpm > 94 ? 'bg-rose-500' : 'bg-amber-400'
+            }`}
+            style={{ width: `${rpm}%` }}
+          />
+        </div>
+      </div>
+
+      {phase === 'racing' ? (
+        <button onPointerDown={shiftUp} className="btn-orange w-full py-5 text-xl">
+          SHIFT UP (SPACE) — GEAR {gear}
+        </button>
+      ) : (
+        <button onClick={startRace} className="btn-teal w-full py-5 text-xl">
+          {phase === 'over' ? `RACE AGAIN (${score} pts)` : 'LAUNCH RACE'}
+        </button>
+      )}
     </div>
   );
 }
@@ -1193,46 +1191,46 @@ export function DriftArenaEngine({
   }, [carColor, asphalt]);
 
   return (
-    <div className="space-y-2.5">
-      <div className="relative rounded-2xl overflow-hidden border-4 border-white shadow-lg max-w-xl mx-auto">
-        <canvas ref={ref} width={560} height={420} className="w-full h-auto block" />
-        <GameOverlay
-          status={status}
-          score={score}
-          title={title}
-          note="Slide sideways to rack up DRIFT points & hit 🏁 rings!"
-          onStart={reset}
-        />
-      </div>
-      <div className="flex justify-between gap-2 max-w-xl mx-auto select-none touch-none">
-        <button
-          onPointerDown={() => { touchRef.current.left = true; }}
-          onPointerUp={() => { touchRef.current.left = false; }}
-          onPointerLeave={() => { touchRef.current.left = false; }}
-          onPointerCancel={() => { touchRef.current.left = false; }}
-          className="btn-purple px-5 py-3 text-lg"
-        >
-          ↺
-        </button>
-        <button
-          onPointerDown={() => { touchRef.current.gas = true; }}
-          onPointerUp={() => { touchRef.current.gas = false; }}
-          onPointerLeave={() => { touchRef.current.gas = false; }}
-          onPointerCancel={() => { touchRef.current.gas = false; }}
-          className="btn-orange flex-1 py-3 text-sm"
-        >
-          🔥 GAS & DRIFT
-        </button>
-        <button
-          onPointerDown={() => { touchRef.current.right = true; }}
-          onPointerUp={() => { touchRef.current.right = false; }}
-          onPointerLeave={() => { touchRef.current.right = false; }}
-          onPointerCancel={() => { touchRef.current.right = false; }}
-          className="btn-purple px-5 py-3 text-lg"
-        >
-          ↻
-        </button>
-      </div>
+    <div className="relative w-full h-full overflow-hidden bg-slate-900 select-none touch-none">
+      <canvas ref={ref} width={560} height={420} className="w-full h-full block" />
+      <GameOverlay
+        status={status}
+        score={score}
+        title={title}
+        note="Slide sideways to rack up DRIFT points & hit 🏁 rings!"
+        onStart={reset}
+      />
+      {status === 'playing' && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-between gap-2 select-none touch-none z-10">
+          <button
+            onPointerDown={() => { touchRef.current.left = true; }}
+            onPointerUp={() => { touchRef.current.left = false; }}
+            onPointerLeave={() => { touchRef.current.left = false; }}
+            onPointerCancel={() => { touchRef.current.left = false; }}
+            className="pointer-events-auto btn-purple px-6 py-3.5 text-xl opacity-90 active:opacity-100"
+          >
+            ↺
+          </button>
+          <button
+            onPointerDown={() => { touchRef.current.gas = true; }}
+            onPointerUp={() => { touchRef.current.gas = false; }}
+            onPointerLeave={() => { touchRef.current.gas = false; }}
+            onPointerCancel={() => { touchRef.current.gas = false; }}
+            className="pointer-events-auto btn-orange px-6 py-3.5 text-sm opacity-90 active:opacity-100"
+          >
+            🔥 GAS & DRIFT
+          </button>
+          <button
+            onPointerDown={() => { touchRef.current.right = true; }}
+            onPointerUp={() => { touchRef.current.right = false; }}
+            onPointerLeave={() => { touchRef.current.right = false; }}
+            onPointerCancel={() => { touchRef.current.right = false; }}
+            className="pointer-events-auto btn-purple px-6 py-3.5 text-xl opacity-90 active:opacity-100"
+          >
+            ↻
+          </button>
+        </div>
+      )}
     </div>
   );
 }

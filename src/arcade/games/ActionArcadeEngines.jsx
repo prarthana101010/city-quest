@@ -193,20 +193,18 @@ export function EndlessRunnerEngine({
   }, [skyTop, skyBot, groundColor, heroEmoji, obstacleEmoji, coinEmoji, speed]);
 
   return (
-    <div className="space-y-2">
-      <div
-        onPointerDown={() => status === 'playing' && jump()}
-        className="relative rounded-2xl overflow-hidden border-4 border-white shadow-lg max-w-xl mx-auto cursor-pointer select-none touch-none"
-      >
-        <canvas ref={ref} width={560} height={390} className="w-full h-auto block" />
-        <GameOverlay
-          status={status}
-          score={score}
-          title={title}
-          note="Tap / SPACE to Jump (Double Jump supported!)"
-          onStart={reset}
-        />
-      </div>
+    <div
+      onPointerDown={() => status === 'playing' && jump()}
+      className="relative w-full h-full overflow-hidden bg-sky-900 cursor-pointer select-none touch-none"
+    >
+      <canvas ref={ref} width={560} height={390} className="w-full h-full block" />
+      <GameOverlay
+        status={status}
+        score={score}
+        title={title}
+        note="Tap / SPACE to Jump (Double Jump supported!)"
+        onStart={reset}
+      />
     </div>
   );
 }
@@ -399,7 +397,7 @@ export function WaveShooterEngine({
   };
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border-4 border-white shadow-lg max-w-xl mx-auto touch-none select-none">
+    <div className="relative w-full h-full overflow-hidden bg-slate-950 touch-none select-none">
       <canvas
         ref={ref}
         width={560}
@@ -407,7 +405,7 @@ export function WaveShooterEngine({
         onPointerMove={onMove}
         onPointerDown={onMove}
         onPointerUp={() => { targetXRef.current = null; }}
-        className="w-full h-auto block cursor-crosshair"
+        className="w-full h-full block cursor-crosshair"
       />
       <GameOverlay
         status={status}
@@ -568,7 +566,7 @@ export function CatchDodgeEngine({
   };
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border-4 border-white shadow-lg max-w-xl mx-auto touch-none select-none">
+    <div className="relative w-full h-full overflow-hidden bg-amber-100 touch-none select-none">
       <canvas
         ref={ref}
         width={560}
@@ -576,7 +574,7 @@ export function CatchDodgeEngine({
         onPointerMove={onMove}
         onPointerDown={onMove}
         onPointerUp={() => { targetXRef.current = null; }}
-        className="w-full h-auto block cursor-pointer"
+        className="w-full h-full block cursor-pointer"
       />
       <GameOverlay
         status={status}

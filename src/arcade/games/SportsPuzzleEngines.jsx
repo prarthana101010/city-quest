@@ -102,25 +102,25 @@ export function TimingBarSportsEngine({
   }, [phase, score, round, streak, sweet]);
 
   return (
-    <div className="max-w-lg mx-auto space-y-4">
-      <div className={`rounded-3xl bg-gradient-to-br ${accent} p-6 text-white text-center shadow-xl border-4 border-white space-y-4`}>
-        <div className="flex justify-between text-xs font-extrabold">
-          <span>ROUND {round}/{totalRounds}</span>
-          <span>STREAK {streak}🔥</span>
-          <span>SCORE {score}</span>
-        </div>
+    <div className={`w-full h-full bg-gradient-to-br ${accent} p-5 sm:p-10 text-white text-center flex flex-col justify-between overflow-hidden select-none`}>
+      <div className="flex justify-between text-xs sm:text-base font-extrabold max-w-3xl w-full mx-auto">
+        <span>ROUND {round}/{totalRounds}</span>
+        <span>STREAK {streak}🔥</span>
+        <span>SCORE {score}</span>
+      </div>
 
-        <div className="flex items-center justify-center gap-8 text-6xl py-3">
+      <div className="flex-1 flex flex-col items-center justify-center gap-6 max-w-3xl w-full mx-auto">
+        <div className="flex items-center justify-center gap-10 text-7xl sm:text-8xl py-3">
           <span className={phase === 'playing' ? 'animate-bounce' : ''}>{heroEmoji}</span>
-          <span className="text-3xl opacity-75">➜</span>
+          <span className="text-4xl opacity-75">➜</span>
           <span>{targetEmoji}</span>
         </div>
 
-        <div className="font-display text-lg font-bold min-h-[28px]">
+        <div className="font-display text-xl sm:text-2xl font-bold min-h-[32px]">
           {feedback || (phase === 'ready' ? title : 'Tap when the marker hits the GOLD center!')}
         </div>
 
-        <div className="relative h-10 rounded-full bg-slate-900/50 border-2 border-white overflow-hidden">
+        <div className="relative w-full h-14 sm:h-16 rounded-full bg-slate-900/50 border-4 border-white overflow-hidden">
           {/* Good zone */}
           <div
             className="absolute top-0 bottom-0 bg-emerald-400/90"
@@ -133,17 +133,19 @@ export function TimingBarSportsEngine({
           />
           {/* Moving needle */}
           <div
-            className="absolute top-0 bottom-0 w-2 bg-white shadow-[0_0_10px_#FFF] -translate-x-1/2"
+            className="absolute top-0 bottom-0 w-2.5 bg-white shadow-[0_0_10px_#FFF] -translate-x-1/2"
             style={{ left: `${pos}%` }}
           />
         </div>
+      </div>
 
+      <div className="max-w-3xl w-full mx-auto">
         {phase === 'playing' ? (
-          <button onPointerDown={strike} className="btn-yellow w-full py-4 text-xl">
+          <button onPointerDown={strike} className="btn-yellow w-full py-5 text-2xl">
             {actionLabel} (SPACE)
           </button>
         ) : (
-          <button onClick={start} className="btn-yellow w-full py-4 text-lg">
+          <button onClick={start} className="btn-yellow w-full py-5 text-xl">
             {phase === 'over' ? `PLAY AGAIN (${score} pts)` : 'PLAY NOW'}
           </button>
         )}
@@ -221,12 +223,12 @@ export function PianoRushEngine({ title = 'Piano Rush Tiles', onScore, playFx })
   }, []);
 
   return (
-    <div className="max-w-sm mx-auto space-y-2.5 select-none touch-none">
-      <div className="flex justify-between items-center font-display font-bold text-slate-800 px-1">
+    <div className="w-full h-full flex flex-col bg-slate-950 select-none touch-none overflow-hidden">
+      <div className="flex justify-between items-center font-display font-bold text-white bg-slate-900 px-4 py-2 text-sm sm:text-base flex-shrink-0">
         <span>{title}</span>
-        <span className="text-purple-600">{score} pts</span>
+        <span className="text-yellow-300">{score} pts</span>
       </div>
-      <div className="relative h-[380px] rounded-3xl overflow-hidden bg-slate-900 border-4 border-white shadow-xl grid grid-cols-4">
+      <div className="relative flex-1 min-h-0 w-full bg-slate-900 grid grid-cols-4 overflow-hidden">
         {[0, 1, 2, 3].map((lane) => (
           <div
             key={lane}
@@ -235,19 +237,19 @@ export function PianoRushEngine({ title = 'Piano Rush Tiles', onScore, playFx })
           />
         ))}
         {/* Hit zone */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[120px] bg-emerald-500/20 border-t-2 border-emerald-400" />
-        {/* Tiles */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] bg-emerald-500/20 border-t-2 border-emerald-400" />
+        {/* Tiles scaled proportionally to full screen height */}
         {tiles.map((t) => (
           <button
             key={t.id}
             onPointerDown={(e) => { e.stopPropagation(); hitLane(t.lane); }}
-            style={{ left: `${t.lane * 25 + 1}%`, top: t.y, width: '23%', height: 64 }}
+            style={{ left: `${t.lane * 25 + 1}%`, top: `${(t.y / 380) * 100}%`, width: '23%', height: '17%' }}
             className="absolute rounded-xl bg-gradient-to-b from-cyan-300 to-blue-600 border-2 border-white shadow-lg"
           />
         ))}
         {status !== 'playing' && (
           <div className="absolute inset-0 bg-slate-900/65 flex items-center justify-center p-4 z-10">
-            <div className="bg-white rounded-3xl p-5 w-full text-center space-y-2.5">
+            <div className="bg-white rounded-3xl p-5 max-w-xs w-full text-center space-y-2.5">
               <div className="font-display text-2xl font-bold">{status === 'over' ? `${score} pts!` : title}</div>
               <p className="text-xs font-bold text-slate-500">Tap falling blue tiles before they reach the bottom! Keys: A S D F</p>
               <button onClick={start} className="btn-orange w-full py-3">{status === 'over' ? 'PLAY AGAIN' : 'PLAY'}</button>
@@ -341,10 +343,12 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
 
   if (status !== 'playing') {
     return (
-      <div className="max-w-sm mx-auto text-center bg-gradient-to-br from-purple-50 to-sky-50 rounded-3xl p-6 border-2 border-purple-200 space-y-3">
-        <div className="font-display text-2xl font-bold text-slate-900">{title}</div>
-        {status === 'over' && <div className="font-display text-3xl font-bold text-purple-600">{score} pts</div>}
-        <button onClick={start} className="btn-orange w-full py-3.5">{status === 'over' ? 'PLAY AGAIN' : 'START'}</button>
+      <div className="w-full h-full bg-gradient-to-br from-purple-100 via-white to-sky-100 p-6 flex items-center justify-center">
+        <div className="max-w-sm w-full text-center bg-white rounded-3xl p-6 border-4 border-purple-200 shadow-xl space-y-3">
+          <div className="font-display text-3xl font-bold text-slate-900">{title}</div>
+          {status === 'over' && <div className="font-display text-4xl font-bold text-purple-600">{score} pts</div>}
+          <button onClick={start} className="btn-orange w-full py-4 text-lg">{status === 'over' ? 'PLAY AGAIN' : 'START'}</button>
+        </div>
       </div>
     );
   }
@@ -361,8 +365,8 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
           onScore?.(pts);
           playFx?.('treasure');
         }}
-        className={`w-full max-w-md mx-auto h-64 rounded-3xl font-display text-3xl font-bold text-white shadow-xl flex items-center justify-center transition ${
-          flashReady ? 'bg-emerald-500 scale-105' : 'bg-rose-500'
+        className={`w-full h-full font-display text-4xl sm:text-6xl font-bold text-white flex items-center justify-center transition ${
+          flashReady ? 'bg-emerald-500' : 'bg-rose-500'
         }`}
       >
         {flashReady ? 'TAP NOW! ⚡' : 'Wait for GREEN...'}
@@ -371,14 +375,14 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
   }
 
   return (
-    <div className="max-w-md mx-auto space-y-3">
-      <div className="flex justify-between font-display font-bold text-slate-800">
+    <div className="w-full h-full bg-gradient-to-br from-purple-50 via-white to-sky-50 p-4 sm:p-6 flex flex-col gap-3 overflow-hidden">
+      <div className="flex justify-between font-display font-bold text-slate-800 text-base sm:text-lg flex-shrink-0">
         <span>⏱ {timeLeft}s</span>
         <span className="text-purple-600">⭐ {score}</span>
       </div>
 
       {(mode === 'odd-emoji' || mode === 'gem-tap' || mode === 'mole') && challenge && (
-        <div className="grid grid-cols-4 gap-2">
+        <div className="flex-1 min-h-0 grid grid-cols-4 grid-rows-4 gap-2.5 sm:gap-3">
           {challenge.items.map((em, i) => (
             <button
               key={i}
@@ -391,7 +395,7 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
                   playFx?.('wrong');
                 }
               }}
-              className="h-16 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-3xl shadow-sm active:scale-95 transition"
+              className="w-full h-full rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-4xl sm:text-5xl shadow-sm active:scale-95 transition flex items-center justify-center"
             >
               {em}
             </button>
@@ -400,9 +404,9 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
       )}
 
       {mode === 'num-sprint' && challenge && (
-        <div className="space-y-2">
-          <div className="text-center text-xs font-extrabold text-blue-600">Tap Next Number: {nextNum}</div>
-          <div className="grid grid-cols-4 gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-2">
+          <div className="text-center text-sm font-extrabold text-blue-600 flex-shrink-0">Tap Next Number: {nextNum}</div>
+          <div className="flex-1 min-h-0 grid grid-cols-4 grid-rows-4 gap-2.5 sm:gap-3">
             {challenge.items.map((n, i) => (
               <button
                 key={i}
@@ -414,7 +418,7 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
                     else setNextNum(nextNum + 1);
                   }
                 }}
-                className={`h-14 rounded-2xl font-display font-bold text-xl border-2 transition ${
+                className={`w-full h-full rounded-2xl font-display font-bold text-2xl sm:text-3xl border-2 transition flex items-center justify-center ${
                   n < nextNum ? 'bg-emerald-100 border-emerald-300 text-emerald-700 opacity-50' : 'bg-white border-sky-200 text-slate-900 shadow-sm'
                 }`}
               >
@@ -426,12 +430,12 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
       )}
 
       {mode === 'color-match' && challenge && (
-        <div className="text-center space-y-4">
-          <div className="text-xs font-extrabold text-slate-500">Tap the INK COLOR (not the word!)</div>
-          <div className="font-display text-5xl font-bold py-6 rounded-3xl bg-slate-900" style={{ color: challenge.ink }}>
+        <div className="flex-1 min-h-0 flex flex-col justify-between gap-4 text-center">
+          <div className="text-xs sm:text-sm font-extrabold text-slate-500 flex-shrink-0">Tap the INK COLOR (not the word!)</div>
+          <div className="flex-1 flex items-center justify-center font-display text-6xl sm:text-8xl font-bold rounded-3xl bg-slate-900" style={{ color: challenge.ink }}>
             {challenge.word}
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 flex-shrink-0">
             {challenge.options.map((c) => (
               <button
                 key={c.name}
@@ -442,7 +446,7 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
                   } else playFx?.('wrong');
                   makeColorMatch();
                 }}
-                className="btn-game bg-white border-2 border-slate-200 text-slate-900 py-3"
+                className="btn-game bg-white border-2 border-slate-200 text-slate-900 py-4 text-base"
               >
                 {c.name}
               </button>
@@ -452,11 +456,11 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
       )}
 
       {mode === 'math-crush' && challenge && (
-        <div className="text-center space-y-4">
-          <div className="font-display text-4xl font-bold py-6 rounded-3xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white">
+        <div className="flex-1 min-h-0 flex flex-col justify-between gap-4 text-center">
+          <div className="flex-1 flex items-center justify-center font-display text-5xl sm:text-7xl font-bold rounded-3xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white">
             {challenge.q}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 flex-shrink-0">
             {challenge.options.map((opt) => (
               <button
                 key={opt}
@@ -467,7 +471,7 @@ export function ReflexGridEngine({ mode = 'odd-emoji', title = 'Odd Emoji Out', 
                   } else playFx?.('wrong');
                   makeMathCrush();
                 }}
-                className="btn-blue py-4 text-2xl"
+                className="btn-blue py-6 text-3xl"
               >
                 {opt}
               </button>
@@ -550,33 +554,38 @@ export function SpeedQuizEngine({ bank = 'cars', title = 'Supercars & Bikes Quiz
 
   if (done) {
     return (
-      <div className="max-w-md mx-auto text-center space-y-3 bg-purple-50 rounded-3xl p-6 border-2 border-purple-200">
-        <div className="font-display text-2xl font-bold text-slate-900">Quiz Finished!</div>
-        <div className="font-display text-4xl font-bold text-purple-600">{score} pts</div>
-        <button onClick={() => { setIdx(0); setScore(0); setDone(false); }} className="btn-orange w-full py-3">
-          PLAY AGAIN
-        </button>
+      <div className="w-full h-full bg-gradient-to-br from-purple-100 via-white to-blue-100 p-6 flex items-center justify-center">
+        <div className="max-w-md w-full text-center space-y-4 bg-white rounded-3xl p-8 border-4 border-purple-200 shadow-xl">
+          <div className="font-display text-3xl font-bold text-slate-900">Quiz Finished!</div>
+          <div className="font-display text-5xl font-bold text-purple-600">{score} pts</div>
+          <button onClick={() => { setIdx(0); setScore(0); setDone(false); }} className="btn-orange w-full py-4 text-lg">
+            PLAY AGAIN
+          </button>
+        </div>
       </div>
     );
   }
 
   const q = questions[idx];
   return (
-    <div className="max-w-md mx-auto space-y-4">
-      <div className="flex justify-between text-xs font-extrabold text-slate-500">
+    <div className="w-full h-full bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4 sm:p-8 flex flex-col justify-between gap-4 overflow-y-auto">
+      <div className="flex justify-between text-sm font-extrabold text-slate-600 max-w-3xl w-full mx-auto">
         <span>{title} • Q{idx + 1}/{questions.length}</span>
         <span className="text-purple-600">{score} pts</span>
       </div>
-      <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-3xl p-6 font-display text-xl font-bold text-center shadow-lg">
-        {q.q}
+      <div className="flex-1 flex flex-col justify-center gap-5 max-w-3xl w-full mx-auto">
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-3xl p-8 sm:p-10 font-display text-2xl sm:text-4xl font-bold text-center shadow-lg">
+          {q.q}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {q.o.map((opt, i) => (
+            <button key={opt} onClick={() => pick(i)} className="btn-game bg-white hover:bg-sky-50 border-2 border-sky-200 text-slate-900 py-5 text-base sm:text-lg">
+              {opt}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {q.o.map((opt, i) => (
-          <button key={opt} onClick={() => pick(i)} className="btn-game bg-white hover:bg-sky-50 border-2 border-sky-200 text-slate-900 py-3.5 text-sm">
-            {opt}
-          </button>
-        ))}
-      </div>
+      <div />
     </div>
   );
 }
